@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Update Edition</h1>
+<form action="{{ url_for('update_edition_route', edition_id=edition.edition_id) }}" method="POST">
+    {% include "_edition_fields.html" %}
+    <button>Save Changes</button>
+</form>
+{% endblock %}

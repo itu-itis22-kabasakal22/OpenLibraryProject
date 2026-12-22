@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>Open Library Project</title></head>
+<body>
+    <a href="/">Home Page</a> | <a href="/publishers">Publishers</a> | <a href="/editions">Editions</a>
+    {% for message in get_flashed_messages() %}<p><b>{{ message }}</b></p>{% endfor %}
+    {% block content %}{% endblock %}
+</body>
+</html>

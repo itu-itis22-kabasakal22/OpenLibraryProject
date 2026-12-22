@@ -1,0 +1,13 @@
+<p>Book: <select name="book_id" required>
+    {% for b in books %}<option value="{{ b.book_id }}" {% if b.book_id == edition.book_id %}selected{% endif %}>{{ b.title }}</option>{% endfor %}
+</select></p>
+<p>Publisher: <select name="publisher_id">
+    <option value="">-</option>
+    {% for p in publishers %}<option value="{{ p.publisher_id }}" {% if p.publisher_id == edition.publisher_id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+</select></p>
+<p>Title: <input name="title" value="{{ edition.title or '' }}" required></p>
+<p>Publish Year: <input type="number" name="publish_year" value="{{ edition.publish_year or '' }}"></p>
+<p>ISBN: <input name="isbn" value="{{ edition.isbn or '' }}"></p>
+<p>Page Count: <input type="number" name="page_count" min="1" value="{{ edition.page_count or '' }}"></p>
+<p>Language: <input name="language" value="{{ edition.language or '' }}"></p>
+<p>Format: <input name="format" value="{{ edition.format or '' }}"></p>

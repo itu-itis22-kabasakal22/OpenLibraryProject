@@ -1,0 +1,6 @@
+<p>Name: <input name="name" value="{{ publisher.name or '' }}" required></p>
+<p>Country: <input name="country" value="{{ publisher.country or '' }}"></p>
+<p>City: <input name="city" value="{{ publisher.city or '' }}"></p>
+<p>Website: <input type="url" name="website" value="{{ publisher.website or '' }}"></p>
+<p>Description: <textarea name="description">{{ publisher.description or '' }}</textarea></p>
+<p>Founded Year: <input type="number" name="founded_year" value="{{ publisher.founded_year or '' }}"></p>
