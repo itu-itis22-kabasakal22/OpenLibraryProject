@@ -1,16 +1,16 @@
 USE openlibrary_db;
 
--- One row per Open Library work. ISBNs and publishers belong to editions.
--- Store the ID without the /works/ prefix, as used by BookCategories.
 CREATE TABLE Books (
     book_id VARCHAR(32) PRIMARY KEY,
+    primary_category_id INT,
     title VARCHAR(500) NOT NULL,
-    subtitle VARCHAR(500),
-    description TEXT,
-    first_publish_year SMALLINT,
-    first_sentence TEXT,
-    cover_id INT UNSIGNED,
+    description VARCHAR(2000),
+    publish_year INT,
+    language VARCHAR(50),
+    cover_url VARCHAR(500),
 
+    CONSTRAINT fk_books_primary_category FOREIGN KEY (primary_category_id)
+        REFERENCES Categories(category_id) ON DELETE SET NULL,
     CONSTRAINT chk_books_id CHECK (CHAR_LENGTH(TRIM(book_id)) > 0),
     CONSTRAINT chk_books_title CHECK (CHAR_LENGTH(TRIM(title)) > 0),
     INDEX idx_books_title (title)

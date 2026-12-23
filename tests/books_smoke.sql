@@ -1,21 +1,24 @@
--- Run after database/books_schema.sql in a test database.
--- Each SELECT should return 1. Roll back the sample data at the end.
 USE openlibrary_db;
 START TRANSACTION;
 
-INSERT INTO Books (book_id, title, first_publish_year)
-VALUES ('TEST_BOOK_001', 'Sample Work', 1999);
+INSERT INTO Categories (category_id, category_name)
+VALUES (-1, 'Test Category');
 
-SELECT COUNT(*) AS found_by_title
-FROM Books
-WHERE book_id = 'TEST_BOOK_001' AND title LIKE 'Sample%';
+INSERT INTO Books (book_id, primary_category_id, title)
+VALUES ('TEST_BOOK_01', -1, 'Sample Work');
 
-UPDATE Books SET title = 'Revised Work' WHERE book_id = 'TEST_BOOK_001';
-SELECT COUNT(*) AS updated
-FROM Books
-WHERE book_id = 'TEST_BOOK_001' AND title = 'Revised Work';
+SELECT b.title, c.category_name
+FROM Books b
+JOIN Categories c ON c.category_id = b.primary_category_id
+WHERE b.book_id = 'TEST_BOOK_01' AND b.title LIKE 'Sample%';
 
-DELETE FROM Books WHERE book_id = 'TEST_BOOK_001';
-SELECT ROW_COUNT() AS deleted;
+UPDATE Books SET title = 'Revised Work' WHERE book_id = 'TEST_BOOK_01';
+SELECT title FROM Books WHERE book_id = 'TEST_BOOK_01';
+
+DELETE FROM Categories WHERE category_id = -1;
+SELECT title, primary_category_id FROM Books WHERE book_id = 'TEST_BOOK_01';
+
+DELETE FROM Books WHERE book_id = 'TEST_BOOK_01';
+SELECT COUNT(*) FROM Books WHERE book_id = 'TEST_BOOK_01';
 
 ROLLBACK;
