@@ -1,3 +1,4 @@
+-- File owner: Arda Kabasakal
 USE openlibrary_db;
 
 -- Run only after the Books table has been created.
