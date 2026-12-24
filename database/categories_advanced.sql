@@ -1,3 +1,4 @@
+-- File owner: Arda Kabasakal
 -- CEN317E Weeks 6–7: MySQL VIEW, stored procedure and trigger.
 -- Apply only after creating the existing Categories / BookCategories tables.
 -- This script does not drop or recreate user data tables.
