@@ -55,7 +55,7 @@ def execute_write(sql, params=()):
 
 def get_category(category_id):
     rows = select_all(
-        "SELECT category_id, category_name, description "
+        "SELECT category_id, name, description "
         "FROM Categories WHERE category_id = %s",
         (category_id,),
     )
@@ -65,10 +65,10 @@ def get_category(category_id):
 def parse_category(data):
     if not isinstance(data, dict):
         raise ValueError("Provide a JSON object.")
-    name = data.get("category_name")
+    name = data.get("name")
     description = data.get("description")
     if not isinstance(name, str) or not 1 <= len(name.strip()) <= 100:
-        raise ValueError("category_name must have 1 to 100 characters.")
+        raise ValueError("name must have 1 to 100 characters.")
     if description is not None and (
         not isinstance(description, str) or len(description) > 255
     ):
@@ -98,8 +98,8 @@ def index():
 def list_categories():
     term = request.args.get("q", "")
     rows = select_all(
-        "SELECT category_id, category_name, description "
-        "FROM Categories WHERE category_name LIKE %s ORDER BY category_name",
+        "SELECT category_id, name, description "
+        "FROM Categories WHERE name LIKE %s ORDER BY name",
         (f"%{term}%",),
     )
     return jsonify(rows)
@@ -108,26 +108,26 @@ def list_categories():
 @app.get("/categories/stats")
 def category_statistics():
     return jsonify(select_all(
-        """SELECT c.category_id, c.category_name,
+        """SELECT c.category_id, c.name,
                   COUNT(bc.book_id) AS book_count
            FROM Categories c
            LEFT JOIN BookCategories bc
              ON bc.category_id = c.category_id
-           GROUP BY c.category_id, c.category_name
-           ORDER BY book_count DESC, c.category_name"""
+           GROUP BY c.category_id, c.name
+           ORDER BY book_count DESC, c.name"""
     ))
 
 
 @app.get("/categories/unused")
 def unused_categories():
     return jsonify(select_all(
-        """SELECT c.category_id, c.category_name
+        """SELECT c.category_id, c.name
            FROM Categories c
            WHERE NOT EXISTS (
                SELECT 1 FROM BookCategories bc
                WHERE bc.category_id = c.category_id
            )
-           ORDER BY c.category_name"""
+           ORDER BY c.name"""
     ))
 
 
@@ -135,10 +135,10 @@ def unused_categories():
 def create_category():
     name, description = parse_category(request.get_json(silent=True))
     category_id, _ = execute_write(
-        "INSERT INTO Categories(category_name, description) VALUES (%s, %s)",
+        "INSERT INTO Categories(name, description) VALUES (%s, %s)",
         (name, description),
     )
-    return jsonify(category_id=category_id, category_name=name,
+    return jsonify(category_id=category_id, name=name,
                    description=description), 201
 
 
@@ -156,11 +156,11 @@ def update_category(category_id):
     if get_category(category_id) is None:
         return jsonify(error="Category not found."), 404
     execute_write(
-        "UPDATE Categories SET category_name = %s, description = %s "
+        "UPDATE Categories SET name = %s, description = %s "
         "WHERE category_id = %s",
         (name, description, category_id),
     )
-    return jsonify(category_id=category_id, category_name=name,
+    return jsonify(category_id=category_id, name=name,
                    description=description)
 
 
