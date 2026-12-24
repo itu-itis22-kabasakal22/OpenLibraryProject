@@ -1,3 +1,4 @@
+# File owner: Arda Kabasakal
 name: Python and MySQL Tests
 
 on:
@@ -131,4 +132,55 @@ jobs:
               assert missing.status_code == 404
 
           print("Live MySQL CRUD integration tests passed.")
+          PY
+
+      - name: Test BookCategories API with MySQL
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: "3306"
+          DB_USER: root
+          DB_PASSWORD: testpass
+          DB_NAME: openlibrary_db
+        run: |
+          python - <<'PY'
+          from app import app
+
+          with app.test_client() as client:
+              category = client.post("/categories", json={
+                  "name": "Book Link API Test",
+                  "description": "Testing book links"
+              })
+              assert category.status_code == 201
+              category_id = category.json["category_id"]
+
+              url = f"/categories/{category_id}/books"
+
+              linked = client.post(
+                  url, json={"book_id": "OLTEST1W"}
+              )
+              assert linked.status_code == 201
+
+              listed = client.get(url)
+              assert listed.status_code == 200
+              assert "OLTEST1W" in listed.json["book_ids"]
+
+              duplicate = client.post(
+                  url, json={"book_id": "OLTEST1W"}
+              )
+              assert duplicate.status_code == 409
+
+              removed = client.delete(
+                  f"{url}/OLTEST1W"
+              )
+              assert removed.status_code == 204
+
+              listed_again = client.get(url)
+              assert listed_again.json["book_ids"] == []
+
+              deleted = client.delete(
+                  f"/categories/{category_id}"
+              )
+              assert deleted.status_code == 204
+
+          print("BookCategories API integration passed.")
           PY
