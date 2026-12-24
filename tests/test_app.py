@@ -1,4 +1,4 @@
-
+# File owner: Arda Kabasakal
 """Flask API tests without a real database."""
 
 from unittest.mock import patch
@@ -117,3 +117,14 @@ def test_book_links():
 
     assert response.status_code == 200
     assert response.json["book_ids"] == ["OL1W"]
+
+
+def test_categories_ui():
+    with app.test_client() as client:
+        response = client.get("/categories/ui")
+
+    assert response.status_code == 200
+    assert b"Category Management" in response.data
+    assert b'id="category-form"' in response.data
+    assert b'id="category-list"' in response.data
+
