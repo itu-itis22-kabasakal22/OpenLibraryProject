@@ -1,3 +1,4 @@
+-- File owner: Arda Kabasakal
 -- CEN317E Weeks 3–5: executable read-only SQL examples.
 -- Requires the pre-existing database/schema.sql tables.
 USE openlibrary_db;
