@@ -51,3 +51,30 @@ jobs:
           mysql -h 127.0.0.1 -u root openlibrary_db < database/categories_queries.sql
           mysql -h 127.0.0.1 -u root openlibrary_db < database/categories_advanced.sql
           mysql -h 127.0.0.1 -u root openlibrary_db -e "DESCRIBE Categories; SELECT * FROM Categories;"
+
+
+      - name: Check out Books module
+        uses: actions/checkout@v4
+        with:
+          ref: feature/books-mehmet
+          path: books-module
+
+      - name: Test Books integration
+        env:
+          MYSQL_PWD: testpass
+        run: |
+          mysql -h 127.0.0.1 -u root openlibrary_db < books-module/database/books_schema.sql
+          mysql -h 127.0.0.1 -u root openlibrary_db < database/bookcategories_books_fk.sql
+          mysql -h 127.0.0.1 -u root openlibrary_db -e "
+            INSERT INTO Books (book_id, title)
+            VALUES ('OLTEST1W', 'Integration Test');
+
+            INSERT INTO BookCategories (book_id, category_id)
+            SELECT 'OLTEST1W', category_id
+            FROM Categories
+            ORDER BY category_id
+            LIMIT 1;
+
+            SELECT * FROM BookCategories
+            WHERE book_id = 'OLTEST1W';
+          "
