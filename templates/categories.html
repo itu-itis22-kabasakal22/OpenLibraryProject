@@ -138,6 +138,33 @@
       </table>
     </div>
   </section>
+    <section>
+    <h2>Book-Category Links</h2>
+    <p>Manage books assigned to a category.</p>
+
+    <label>Category ID
+      <input id="link-category-id"
+             type="number" min="1">
+    </label>
+
+    <label>Book ID
+      <input id="link-book-id"
+             maxlength="32"
+             placeholder="Example: OLTEST1W">
+    </label>
+
+    <button type="button" onclick="loadBookLinks()">
+      Show Linked Books
+    </button>
+
+    <button type="button" onclick="addBookLink()">
+      Link Book
+    </button>
+
+    <h3>Linked Books</h3>
+    <ul id="book-links-list"></ul>
+    <p id="book-links-message" role="status"></p>
+  </section>
 </main>
 
 <script>
