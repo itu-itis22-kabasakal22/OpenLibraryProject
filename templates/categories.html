@@ -110,6 +110,12 @@
 
     <div class="search">
       <input id="search" placeholder="Search by category name">
+      <select id="fiction-filter" onchange="loadCategories()"
+        aria-label="Filter by fiction">
+  <option value="all">All Categories</option>
+  <option value="fiction">Fiction Only</option>
+  <option value="nonfiction">Non-fiction Only</option>
+</select>
       <button type="button" onclick="loadCategories()">
         Search
       </button>
@@ -201,6 +207,8 @@
   async function loadCategories() {
     const query = document.getElementById("search").value;
     const tbody = document.getElementById("category-list");
+    const fictionFilter =
+  document.getElementById("fiction-filter").value;
 
     try {
       const categories = await api(
@@ -209,7 +217,15 @@
 
       tbody.replaceChildren();
 
-      for (const category of categories) {
+      for (const category of categories.filter(category => {
+  if (fictionFilter === "all") return true;
+  if (category.is_fiction == null) return false;
+
+  const isFiction = Boolean(category.is_fiction);
+  return fictionFilter === "fiction"
+    ? isFiction
+    : !isFiction;
+})) {
         const row = document.createElement("tr");
 
         const values = [
