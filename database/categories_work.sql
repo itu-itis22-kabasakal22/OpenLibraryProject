@@ -1,3 +1,4 @@
+-- File owner: Arda Kabasakal
 -- Run after creating the Categories table.
 USE openlibrary_db;
 
