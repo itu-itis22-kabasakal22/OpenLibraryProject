@@ -55,7 +55,8 @@ def execute_write(sql, params=()):
 
 def get_category(category_id):
     rows = select_all(
-        "SELECT category_id, name, description "
+        "SELECT category_id, name, description, "
+        "age_group, is_fiction, shelf_code "
         "FROM Categories WHERE category_id = %s",
         (category_id,),
     )
@@ -98,7 +99,8 @@ def index():
 def list_categories():
     term = request.args.get("q", "")
     rows = select_all(
-        "SELECT category_id, name, description "
+        "SELECT category_id, name, description, "
+        "age_group, is_fiction, shelf_code "
         "FROM Categories WHERE name LIKE %s ORDER BY name",
         (f"%{term}%",),
     )
