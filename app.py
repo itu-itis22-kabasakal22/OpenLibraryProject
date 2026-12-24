@@ -1,3 +1,4 @@
+# File owner: Arda Kabasakal
 """Flask endpoints for the OpenLibraryProject category module.
 
 Uses the team's existing Categories / BookCategories tables (MySQL 8).
@@ -6,7 +7,7 @@ SQL parameters prevent injection; there is deliberately no ORM.
 import os
 
 import mysql.connector
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template
 
 app = Flask(__name__)
 
@@ -113,6 +114,10 @@ def db_error(error):
 @app.get("/")
 def index():
     return jsonify(project="OpenLibraryProject", module="Categories")
+
+@app.get("/categories/ui")
+def categories_ui():
+    return render_template("categories.html")
 
 
 @app.get("/categories")
