@@ -327,6 +327,91 @@
     }
   });
 
+  const bookMessage =
+    document.getElementById("book-links-message");
+
+  async function loadBookLinks() {
+    const categoryId =
+      document.getElementById("link-category-id").value.trim();
+    const list = document.getElementById("book-links-list");
+
+    list.replaceChildren();
+
+    if (!/^[1-9]\d*$/.test(categoryId)) {
+      bookMessage.textContent = "Enter a valid Category ID.";
+      return;
+    }
+
+    try {
+      const data = await api(
+        `/categories/${categoryId}/books`
+      );
+
+      bookMessage.textContent = data.book_ids.length
+        ? ""
+        : "No linked books.";
+
+      for (const bookId of data.book_ids) {
+        const item = document.createElement("li");
+        item.append(document.createTextNode(bookId + " "));
+
+        const button = document.createElement("button");
+        button.textContent = "Unlink";
+        button.className = "danger";
+        button.onclick = () =>
+          removeBookLink(categoryId, bookId);
+
+        item.appendChild(button);
+        list.appendChild(item);
+      }
+    } catch (error) {
+      bookMessage.textContent = error.message;
+    }
+  }
+
+  async function addBookLink() {
+    const categoryId =
+      document.getElementById("link-category-id").value.trim();
+    const bookId =
+      document.getElementById("link-book-id").value.trim();
+
+    if (!/^[1-9]\d*$/.test(categoryId) ||
+        bookId.length < 1 || bookId.length > 32) {
+      bookMessage.textContent =
+        "Enter a valid Category ID and Book ID.";
+      return;
+    }
+
+    try {
+      await api(`/categories/${categoryId}/books`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ book_id: bookId })
+      });
+
+      bookMessage.textContent = "Book linked successfully.";
+      await loadBookLinks();
+    } catch (error) {
+      bookMessage.textContent = error.message;
+    }
+  }
+
+  async function removeBookLink(categoryId, bookId) {
+    if (!confirm("Remove this book-category link?")) return;
+
+    try {
+      await api(
+        `/categories/${categoryId}/books/${encodeURIComponent(bookId)}`,
+        { method: "DELETE" }
+      );
+
+      await loadBookLinks();
+      bookMessage.textContent = "Book link removed.";
+    } catch (error) {
+      bookMessage.textContent = error.message;
+    }
+  }
+
   loadCategories();
 </script>
 </body>
