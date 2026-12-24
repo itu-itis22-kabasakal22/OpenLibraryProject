@@ -5,11 +5,11 @@ USE openlibrary_db;
 
 -- Week 6: virtual table for reusable aggregate reports
 CREATE OR REPLACE VIEW CategoryBookCounts AS
-SELECT c.category_id, c.category_name,
+SELECT c.category_id, c.name,
        COUNT(bc.book_id) AS book_count
 FROM Categories AS c
 LEFT JOIN BookCategories AS bc ON bc.category_id = c.category_id
-GROUP BY c.category_id, c.category_name;
+GROUP BY c.category_id, c.name;
 
 -- Usage: SELECT * FROM CategoryBookCounts;
 
@@ -18,14 +18,14 @@ DROP PROCEDURE IF EXISTS GetCategoryBookCounts;
 DELIMITER $$
 CREATE PROCEDURE GetCategoryBookCounts(IN requested_category_id INT)
 BEGIN
-    SELECT c.category_id, c.category_name,
+    SELECT c.category_id, c.name,
            COUNT(bc.book_id) AS book_count
     FROM Categories AS c
     LEFT JOIN BookCategories AS bc ON bc.category_id = c.category_id
     WHERE requested_category_id IS NULL
        OR c.category_id = requested_category_id
-    GROUP BY c.category_id, c.category_name
-    ORDER BY c.category_name;
+    GROUP BY c.category_id, c.name
+    ORDER BY c.name;
 END $$
 DELIMITER ;
 
