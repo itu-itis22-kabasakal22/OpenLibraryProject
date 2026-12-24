@@ -66,15 +66,35 @@ def get_category(category_id):
 def parse_category(data):
     if not isinstance(data, dict):
         raise ValueError("Provide a JSON object.")
+
     name = data.get("name")
     description = data.get("description")
+    age_group = data.get("age_group")
+    is_fiction = data.get("is_fiction")
+    shelf_code = data.get("shelf_code")
+
     if not isinstance(name, str) or not 1 <= len(name.strip()) <= 100:
-        raise ValueError("name must have 1 to 100 characters.")
+        raise ValueError("Invalid category name.")
+
     if description is not None and (
         not isinstance(description, str) or len(description) > 255
     ):
-        raise ValueError("description must be a string of at most 255 characters.")
-    return name.strip(), description
+        raise ValueError("Invalid description.")
+
+    if age_group is not None and (
+        not isinstance(age_group, str) or len(age_group) > 50
+    ):
+        raise ValueError("Invalid age_group.")
+
+    if is_fiction is not None and not isinstance(is_fiction, bool):
+        raise ValueError("is_fiction must be true or false.")
+
+    if shelf_code is not None and (
+        not isinstance(shelf_code, str) or len(shelf_code) > 30
+    ):
+        raise ValueError("Invalid shelf_code.")
+
+    return name.strip(), description, age_group, is_fiction, shelf_code
 
 
 @app.errorhandler(ValueError)
@@ -135,13 +155,16 @@ def unused_categories():
 
 @app.post("/categories")
 def create_category():
-    name, description = parse_category(request.get_json(silent=True))
+    values = parse_category(request.get_json(silent=True))
+
     category_id, _ = execute_write(
-        "INSERT INTO Categories(name, description) VALUES (%s, %s)",
-        (name, description),
+        """INSERT INTO Categories
+        (name, description, age_group, is_fiction, shelf_code)
+        VALUES (%s, %s, %s, %s, %s)""",
+        values,
     )
-    return jsonify(category_id=category_id, name=name,
-                   description=description), 201
+
+    return jsonify(get_category(category_id)), 201
 
 
 @app.get("/categories/<int:category_id>")
@@ -154,17 +177,23 @@ def read_category(category_id):
 
 @app.put("/categories/<int:category_id>")
 def update_category(category_id):
-    name, description = parse_category(request.get_json(silent=True))
+    values = parse_category(request.get_json(silent=True))
+
     if get_category(category_id) is None:
         return jsonify(error="Category not found."), 404
-    execute_write(
-        "UPDATE Categories SET name = %s, description = %s "
-        "WHERE category_id = %s",
-        (name, description, category_id),
-    )
-    return jsonify(category_id=category_id, name=name,
-                   description=description)
 
+    execute_write(
+        """UPDATE Categories
+        SET name = %s,
+            description = %s,
+            age_group = %s,
+            is_fiction = %s,
+            shelf_code = %s
+        WHERE category_id = %s""",
+        (*values, category_id),
+    )
+
+    return jsonify(get_category(category_id))
 
 @app.delete("/categories/<int:category_id>")
 def delete_category(category_id):
