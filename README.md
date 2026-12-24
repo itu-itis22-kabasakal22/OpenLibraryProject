@@ -1,3 +1,5 @@
+<!-- File owner: Arda Kabasakal -->
+
 # OpenLibraryProject — Categories Module
 
 CEN317E Database Systems — Fall 2026
