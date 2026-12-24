@@ -78,3 +78,57 @@ jobs:
             SELECT * FROM BookCategories
             WHERE book_id = 'OLTEST1W';
           "
+
+
+      - name: Test Categories CRUD with real MySQL
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: "3306"
+          DB_USER: root
+          DB_PASSWORD: testpass
+          DB_NAME: openlibrary_db
+        run: |
+          python - <<'PY'
+          from app import app
+
+          with app.test_client() as client:
+              page = client.get("/categories/ui")
+              assert page.status_code == 200
+
+              data = {
+                  "name": "CI Category Test",
+                  "description": "Integration test",
+                  "age_group": "Adult",
+                  "is_fiction": False,
+                  "shelf_code": "CIT"
+              }
+
+              created = client.post("/categories", json=data)
+              assert created.status_code == 201, created.data
+              category_id = created.json["category_id"]
+
+              found = client.get("/categories?q=CI Category Test")
+              assert found.status_code == 200
+              assert any(
+                  row["category_id"] == category_id
+                  for row in found.json
+              )
+
+              data["description"] = "Updated description"
+              updated = client.put(
+                  f"/categories/{category_id}", json=data
+              )
+              assert updated.status_code == 200
+              assert updated.json["description"] == "Updated description"
+
+              duplicate = client.post("/categories", json=data)
+              assert duplicate.status_code == 409
+
+              deleted = client.delete(f"/categories/{category_id}")
+              assert deleted.status_code == 204
+
+              missing = client.get(f"/categories/{category_id}")
+              assert missing.status_code == 404
+
+          print("Live MySQL CRUD integration tests passed.")
+          PY
