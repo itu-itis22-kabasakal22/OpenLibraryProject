@@ -1,3 +1,4 @@
+-- File owner: Arda Kabasakal
 USE openlibrary_db;
 
 CREATE TABLE Categories (
