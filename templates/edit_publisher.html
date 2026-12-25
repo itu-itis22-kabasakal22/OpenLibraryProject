@@ -1,8 +1,9 @@
+<!-- Owner: Bora Bayram (820220318) -->
 {% extends "base.html" %}
 {% block content %}
 <h1>Update Publisher</h1>
 <form action="{{ url_for('update_publisher_route', publisher_id=publisher.publisher_id) }}" method="POST">
     {% include "_publisher_fields.html" %}
-    <button>Save Changes</button>
+    <button type="submit">Save Changes</button>
 </form>
 {% endblock %}
