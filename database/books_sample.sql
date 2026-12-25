@@ -1,4 +1,4 @@
--- Owner: Books module contributor (see feature/books-mehmet branch)
+-- Original Books-module contributor: @itu-itis24-zeytin24 (full display name needs confirmation).
 -- Optional demo rows. Run only after Books and Categories schemas.
 
 USE openlibrary_db;
