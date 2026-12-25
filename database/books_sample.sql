@@ -1,3 +1,4 @@
+-- Mehmet Zeytin - 820240722
 USE openlibrary_db;
 
 INSERT INTO Books (book_id, title, description, publish_year, language)

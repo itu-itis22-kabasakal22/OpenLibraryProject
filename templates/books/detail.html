@@ -1,0 +1,18 @@
+<!-- Mehmet Zeytin - 820240722 -->
+{% extends "books/layout.html" %}
+{% block page %}
+<a href="{{ url_for('books.index') }}">← All books</a>
+<h1>{{ book.title }}</h1>
+<section class="panel">
+{% if book.cover_url %}<img src="{{ book.cover_url }}" alt="Book cover" referrerpolicy="no-referrer">{% endif %}
+<dl>
+<dt>Book ID</dt><dd>{{ book.book_id }}</dd>
+<dt>Primary category</dt><dd>{{ book.category_name or 'Uncategorized' }}</dd>
+<dt>Publication year</dt><dd>{{ book.publish_year or '—' }}</dd>
+<dt>Language</dt><dd>{{ book.language or '—' }}</dd>
+<dt>Description</dt><dd>{{ book.description or '—' }}</dd>
+</dl>
+<div class="line"><a class="button" href="{{ url_for('books.edit_book', book_id=book.book_id) }}">Edit book</a>
+<form method="post" action="{{ url_for('books.delete_book', book_id=book.book_id) }}" onsubmit="return confirm('Delete this book?')">
+<button class="danger">Delete book</button></form></div></section>
+{% endblock %}

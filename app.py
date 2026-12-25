@@ -7,6 +7,7 @@ import os
 
 import mysql.connector
 from flask import Flask, jsonify, request
+from books import create_books_blueprint
 
 app = Flask(__name__)
 
@@ -51,6 +52,9 @@ def execute_write(sql, params=()):
         if cursor is not None:
             cursor.close()
         db.close()
+
+
+app.register_blueprint(create_books_blueprint(select_all, execute_write))
 
 
 def get_category(category_id):

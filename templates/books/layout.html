@@ -1,0 +1,10 @@
+<!-- Mehmet Zeytin - 820240722 -->
+{% extends books_base %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='books.css') }}">
+<main class="library">
+<header><a href="{{ url_for('books.index') }}"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v22m5-22v22m5-22v22m4-21 7 20M2 7h7M2 21h7"/></svg>Open Library</a> <span>BOOK MANAGEMENT</span></header>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% block page %}{% endblock %}
+</main>
+{% endblock %}
