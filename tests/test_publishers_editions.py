@@ -146,3 +146,59 @@ def test_delete_edition_route_calls_delete():
         response = app.test_client().post("/editions/delete/OL1M")
     assert response.status_code == 302
     delete.assert_called_once_with("OL1M")
+
+def test_publisher_edit_page_renders():
+    with patch("app.get_publisher_by_id", return_value={"publisher_id": 1, "name": "Sample"}):
+        response = app.test_client().get("/publishers/edit/1")
+    assert response.status_code == 200
+    assert b"Update Publisher" in response.data
+
+
+def test_update_publisher_route_calls_update():
+    with patch("app.update_publisher") as update:
+        response = app.test_client().post(
+            "/publishers/update/1",
+            data={"name": "Updated", "founded_year": "2001"},
+        )
+    assert response.status_code == 302
+    update.assert_called_once_with(1, "Updated", None, None, None, None, 2001)
+
+
+def test_delete_publisher_route_calls_delete():
+    with patch("app.delete_publisher") as delete:
+        response = app.test_client().post("/publishers/delete/1")
+    assert response.status_code == 302
+    delete.assert_called_once_with(1)
+
+
+def test_edition_edit_page_renders():
+    with patch("app.get_edition_by_id", return_value={
+        "edition_id": "OL1M", "book_id": "OL1W", "publisher_id": None,
+        "title": "Sample Edition"
+    }), patch("app.get_all_books", return_value=[]), patch("app.get_all_publishers", return_value=[]):
+        response = app.test_client().get("/editions/edit/OL1M")
+    assert response.status_code == 200
+    assert b"Update Edition" in response.data
+
+
+def test_update_edition_route_calls_update():
+    with patch("app.update_edition") as update:
+        response = app.test_client().post(
+            "/editions/update/OL1M",
+            data={
+                "book_id": "OL1W", "publisher_id": "", "title": "Revised",
+                "publish_year": "2021", "isbn": "", "page_count": "180",
+                "language": "eng", "format": "Hardcover",
+            },
+        )
+    assert response.status_code == 302
+    update.assert_called_once_with(
+        "OL1M", "OL1W", None, "Revised", 2021, None, 180, "eng", "Hardcover"
+    )
+
+
+def test_delete_edition_route_calls_delete():
+    with patch("app.delete_edition") as delete:
+        response = app.test_client().post("/editions/delete/OL1M")
+    assert response.status_code == 302
+    delete.assert_called_once_with("OL1M")
