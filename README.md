@@ -128,3 +128,13 @@ python -m pytest tests -q
 A separate integration test against the group's actual MySQL database is still
 required before marking every CRUD and foreign-key item as Done in the
 project-evaluation form.
+
+### MySQL foreign-key smoke test
+
+After creating all four related tables, run
+`tests/publishers_editions_fk_smoke.sql` in MySQL Workbench. It creates temporary
+Books, Publisher and Edition rows, checks the JOIN output and confirms that
+deleting a Publisher sets `Editions.publisher_id` to NULL. The script rolls
+back its transaction. The Book `ON DELETE RESTRICT` check is documented as a
+separate statement in the script because it is expected to raise MySQL error
+1451; run that statement before removing the temporary Edition.
