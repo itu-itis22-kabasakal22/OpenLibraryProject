@@ -13,7 +13,6 @@ def add_edition(edition_id, book_id, publisher_id, title, publish_year,
         raise ValueError("A book must be selected.")
     if not title or not str(title).strip():
         raise ValueError("Edition title is required.")
-
     return write(
         """INSERT INTO editions
            (edition_id, book_id, publisher_id, title, publish_year,
@@ -24,16 +23,23 @@ def add_edition(edition_id, book_id, publisher_id, title, publish_year,
     )
 
 
-# READ: include the related book and publisher names for the UI.
-def get_all_editions():
-    return read(
-        """SELECT e.*, b.title AS book_title,
-                  p.name AS publisher_name
-           FROM editions AS e
-           INNER JOIN Books AS b ON e.book_id = b.book_id
-           LEFT JOIN publishers AS p ON e.publisher_id = p.publisher_id
-           ORDER BY e.title, e.edition_id"""
-    )
+# READ: include related book and publisher names for the UI.
+def get_all_editions(search_term=None):
+    base_query = """SELECT e.*, b.title AS book_title,
+                           p.name AS publisher_name
+                    FROM editions AS e
+                    INNER JOIN Books AS b ON e.book_id = b.book_id
+                    LEFT JOIN publishers AS p ON e.publisher_id = p.publisher_id"""
+    if search_term and search_term.strip():
+        term = f"%{search_term.strip()}%"
+        return read(
+            base_query + """
+                    WHERE e.title LIKE %s OR b.title LIKE %s
+                       OR p.name LIKE %s OR e.isbn LIKE %s
+                    ORDER BY e.title, e.edition_id""",
+            (term, term, term, term),
+        )
+    return read(base_query + " ORDER BY e.title, e.edition_id")
 
 
 def get_edition_by_id(edition_id):
@@ -56,7 +62,6 @@ def update_edition(edition_id, book_id, publisher_id, title, publish_year,
         raise ValueError("A book must be selected.")
     if not title or not str(title).strip():
         raise ValueError("Edition title is required.")
-
     return write(
         """UPDATE editions
            SET book_id=%s, publisher_id=%s, title=%s, publish_year=%s,
