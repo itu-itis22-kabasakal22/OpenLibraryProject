@@ -1,15 +1,43 @@
-"""Flask endpoints for the OpenLibraryProject category module.
+# Owner: Bora Bayram (820220318) - Publishers / Editions integration
+"""Shared Flask application for Categories, Publishers and Editions.
 
-Uses the team's existing Categories / BookCategories tables (MySQL 8).
-SQL parameters prevent injection; there is deliberately no ORM.
+Categories keeps its JSON API. Publishers and Editions use the team's HTML
+management screens. All database values are passed with parameterized SQL.
 """
+
 import os
 
 import mysql.connector
-from flask import Flask, jsonify, request
+from dotenv import load_dotenv
+from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
+
+from editions import (
+    add_edition,
+    delete_edition,
+    get_all_books,
+    get_all_editions,
+    get_edition_by_id,
+    update_edition,
+)
+from publishers import (
+    add_publisher,
+    delete_publisher,
+    get_all_publishers,
+    get_publisher_by_id,
+    update_publisher,
+)
+
+load_dotenv()
 
 app = Flask(__name__)
+app.config["SECRET_KEY"] = os.getenv(
+    "FLASK_SECRET_KEY", "local-development-key-change-before-sharing"
+)
 
+
+# ---------------------------------------------------------------------------
+# Shared database helpers for the Categories JSON API
+# ---------------------------------------------------------------------------
 
 def connect():
     return mysql.connector.connect(
@@ -18,6 +46,8 @@ def connect():
         user=os.getenv("DB_USER", "root"),
         password=os.getenv("DB_PASSWORD", ""),
         database=os.getenv("DB_NAME", "openlibrary_db"),
+        charset="utf8mb4",
+        use_unicode=True,
     )
 
 
@@ -52,6 +82,93 @@ def execute_write(sql, params=()):
             cursor.close()
         db.close()
 
+
+# ---------------------------------------------------------------------------
+# Input parsing and validation
+# ---------------------------------------------------------------------------
+
+def text(name):
+    value = request.form.get(name, "").strip()
+    return value or None
+
+
+def number(name):
+    value = text(name)
+    if value is None:
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a whole number.") from exc
+
+
+def publisher_form():
+    name = text("name")
+    if not name:
+        raise ValueError("Publisher name is required.")
+    year = number("founded_year")
+    if year is not None and not 1000 <= year <= 9999:
+        raise ValueError("Founded year must be between 1000 and 9999.")
+    return (
+        name,
+        text("country"),
+        text("city"),
+        text("website"),
+        text("description"),
+        year,
+    )
+
+
+def edition_form():
+    book_id = text("book_id")
+    title = text("title")
+    if not book_id:
+        raise ValueError("Please select a book.")
+    if not title:
+        raise ValueError("Edition title is required.")
+
+    publish_year = number("publish_year")
+    if publish_year is not None and not 1000 <= publish_year <= 9999:
+        raise ValueError("Publish year must be between 1000 and 9999.")
+
+    page_count = number("page_count")
+    if page_count is not None and page_count < 1:
+        raise ValueError("Page count must be a positive number.")
+
+    return (
+        book_id,
+        number("publisher_id"),
+        title,
+        publish_year,
+        text("isbn"),
+        page_count,
+        text("language"),
+        text("format"),
+    )
+
+
+def run_html_action(action, *values):
+    """Run a CRUD action and show a safe message on HTML pages."""
+    try:
+        action(*values)
+        flash("Operation completed successfully.", "success")
+    except ValueError as exc:
+        flash(str(exc), "error")
+    except mysql.connector.Error as exc:
+        if exc.errno == 1062:
+            flash("A record with this unique value already exists.", "error")
+        elif exc.errno == 1451:
+            flash("This record is referenced by another table and cannot be deleted.", "error")
+        elif exc.errno == 1452:
+            flash("The selected Book or Publisher does not exist.", "error")
+        else:
+            app.logger.exception("Database operation failed")
+            flash("Database operation failed. Check the server log.", "error")
+
+
+# ---------------------------------------------------------------------------
+# Categories JSON API (preserved from the existing main-branch application)
+# ---------------------------------------------------------------------------
 
 def get_category(category_id):
     rows = select_all(
@@ -91,7 +208,12 @@ def db_error(error):
 
 @app.get("/")
 def index():
-    return jsonify(project="OpenLibraryProject", module="Categories")
+    return render_template("home.html")
+
+
+@app.get("/api")
+def api_index():
+    return jsonify(project="OpenLibraryProject", modules=["Categories", "Publishers", "Editions"])
 
 
 @app.get("/categories")
@@ -210,6 +332,93 @@ def unlink_book(category_id, book_id):
     if affected == 0:
         return jsonify(error="Link not found."), 404
     return "", 204
+
+
+# ---------------------------------------------------------------------------
+# Publishers HTML management (CRUD)
+# ---------------------------------------------------------------------------
+
+@app.get("/publishers")
+def publishers_page():
+    search_term = request.args.get("q", "")
+    return render_template(
+        "publisher.html",
+        publishers=get_all_publishers(search_term),
+        search_term=search_term,
+    )
+
+
+@app.post("/publishers/add")
+def add_publisher_route():
+    run_html_action(add_publisher, *publisher_form())
+    return redirect(url_for("publishers_page"))
+
+
+@app.get("/publishers/edit/<int:publisher_id>")
+def edit_publisher_route(publisher_id):
+    publisher = get_publisher_by_id(publisher_id)
+    if publisher is None:
+        return "Publisher not found", 404
+    return render_template("edit_publisher.html", publisher=publisher)
+
+
+@app.post("/publishers/update/<int:publisher_id>")
+def update_publisher_route(publisher_id):
+    run_html_action(update_publisher, publisher_id, *publisher_form())
+    return redirect(url_for("publishers_page"))
+
+
+@app.post("/publishers/delete/<int:publisher_id>")
+def delete_publisher_route(publisher_id):
+    run_html_action(delete_publisher, publisher_id)
+    return redirect(url_for("publishers_page"))
+
+
+# ---------------------------------------------------------------------------
+# Editions HTML management (CRUD)
+# ---------------------------------------------------------------------------
+
+@app.get("/editions")
+def editions_page():
+    search_term = request.args.get("q", "")
+    return render_template(
+        "editions.html",
+        editions=get_all_editions(search_term),
+        books=get_all_books(),
+        publishers=get_all_publishers(),
+        search_term=search_term,
+    )
+
+
+@app.post("/editions/add")
+def add_edition_route():
+    run_html_action(add_edition, text("edition_id"), *edition_form())
+    return redirect(url_for("editions_page"))
+
+
+@app.get("/editions/edit/<edition_id>")
+def edit_edition_route(edition_id):
+    edition = get_edition_by_id(edition_id)
+    if edition is None:
+        return "Edition not found", 404
+    return render_template(
+        "edit_edition.html",
+        edition=edition,
+        books=get_all_books(),
+        publishers=get_all_publishers(),
+    )
+
+
+@app.post("/editions/update/<edition_id>")
+def update_edition_route(edition_id):
+    run_html_action(update_edition, edition_id, *edition_form())
+    return redirect(url_for("editions_page"))
+
+
+@app.post("/editions/delete/<edition_id>")
+def delete_edition_route(edition_id):
+    run_html_action(delete_edition, edition_id)
+    return redirect(url_for("editions_page"))
 
 
 if __name__ == "__main__":
