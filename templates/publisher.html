@@ -2,12 +2,12 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Publishers List</h1>
-<form action="{{ url_for('publishers') }}" method="GET">
+<form action="{{ url_for('publishers_page') }}" method="GET">
     <label>Search publishers:
         <input name="q" value="{{ search_term or '' }}" placeholder="Name, country or city">
     </label>
     <button type="submit">Search</button>
-    <a href="{{ url_for('publishers') }}">Clear</a>
+    <a href="{{ url_for('publishers_page') }}">Clear</a>
 </form>
 <h2>Add New Publisher</h2>
 <form action="{{ url_for('add_publisher_route') }}" method="POST">
