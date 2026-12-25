@@ -165,6 +165,15 @@ def run_html_action(action, *values):
             app.logger.exception("Database operation failed")
             flash("Database operation failed. Check the server log.", "error")
 
+def run_html_form_action(action, parser, *prefix):
+    """Parse a browser form and report validation errors without crashing."""
+    try:
+        values = parser()
+    except ValueError as exc:
+        flash(str(exc), "error")
+        return
+    run_html_action(action, *prefix, *values)
+
 
 # ---------------------------------------------------------------------------
 # Categories JSON API (preserved from the existing main-branch application)
@@ -350,7 +359,7 @@ def publishers_page():
 
 @app.post("/publishers/add")
 def add_publisher_route():
-    run_html_action(add_publisher, *publisher_form())
+    run_html_form_action(add_publisher, publisher_form)
     return redirect(url_for("publishers_page"))
 
 
@@ -364,7 +373,7 @@ def edit_publisher_route(publisher_id):
 
 @app.post("/publishers/update/<int:publisher_id>")
 def update_publisher_route(publisher_id):
-    run_html_action(update_publisher, publisher_id, *publisher_form())
+    run_html_form_action(update_publisher, publisher_form, publisher_id)
     return redirect(url_for("publishers_page"))
 
 
@@ -392,7 +401,7 @@ def editions_page():
 
 @app.post("/editions/add")
 def add_edition_route():
-    run_html_action(add_edition, text("edition_id"), *edition_form())
+    run_html_form_action(add_edition, edition_form, text("edition_id"))
     return redirect(url_for("editions_page"))
 
 
@@ -411,7 +420,7 @@ def edit_edition_route(edition_id):
 
 @app.post("/editions/update/<edition_id>")
 def update_edition_route(edition_id):
-    run_html_action(update_edition, edition_id, *edition_form())
+    run_html_form_action(update_edition, edition_form, edition_id)
     return redirect(url_for("editions_page"))
 
 
