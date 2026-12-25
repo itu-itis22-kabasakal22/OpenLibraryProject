@@ -11,6 +11,8 @@ import mysql.connector
 from dotenv import load_dotenv
 from flask import Flask, flash, jsonify, redirect, render_template, request, url_for
 
+from database import get_connection
+
 from editions import (
     add_edition,
     delete_edition,
@@ -40,16 +42,8 @@ app.config["SECRET_KEY"] = os.getenv(
 # ---------------------------------------------------------------------------
 
 def connect():
-    return mysql.connector.connect(
-        host=os.getenv("DB_HOST", "127.0.0.1"),
-        port=int(os.getenv("DB_PORT", "3306")),
-        user=os.getenv("DB_USER", "root"),
-        password=os.getenv("DB_PASSWORD", ""),
-        database=os.getenv("DB_NAME", "openlibrary_db"),
-        charset="utf8mb4",
-        use_unicode=True,
-    )
-
+    """Use the same environment-based connection settings as all CRUD modules."""
+    return get_connection()
 
 def select_all(sql, params=()):
     db = connect()
