@@ -1,4 +1,4 @@
--- Owner: Books module contributor (see feature/books-mehmet branch)
+-- Original Books-module contributor: @itu-itis24-zeytin24 (full display name needs confirmation).
 -- Required before database/schema_bora.sql because Editions references Books.
 -- Run Categories first so the primary_category_id foreign key can be created.
 
