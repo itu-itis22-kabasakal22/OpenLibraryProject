@@ -2,6 +2,13 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Editions List</h1>
+<form action="{{ url_for('editions') }}" method="GET">
+    <label>Search editions:
+        <input name="q" value="{{ search_term or '' }}" placeholder="Edition, book, publisher or ISBN">
+    </label>
+    <button type="submit">Search</button>
+    <a href="{{ url_for('editions') }}">Clear</a>
+</form>
 <h2>Add New Edition</h2>
 <form action="{{ url_for('add_edition_route') }}" method="POST">
     <p>Edition ID: <input name="edition_id" maxlength="32" required></p>
@@ -19,6 +26,8 @@
             <form action="{{ url_for('delete_edition_route', edition_id=e.edition_id) }}" method="POST"
                   onsubmit="return confirm('Are you sure?');"><button type="submit">Delete</button></form></td>
     </tr>
+    {% else %}
+    <tr><td colspan="10">No editions found.</td></tr>
     {% endfor %}
 </table>
 {% endblock %}
