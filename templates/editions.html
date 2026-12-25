@@ -2,12 +2,12 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Editions List</h1>
-<form action="{{ url_for('editions') }}" method="GET">
+<form action="{{ url_for('editions_page') }}" method="GET">
     <label>Search editions:
         <input name="q" value="{{ search_term or '' }}" placeholder="Edition, book, publisher or ISBN">
     </label>
     <button type="submit">Search</button>
-    <a href="{{ url_for('editions') }}">Clear</a>
+    <a href="{{ url_for('editions_page') }}">Clear</a>
 </form>
 <h2>Add New Edition</h2>
 <form action="{{ url_for('add_edition_route') }}" method="POST">
