@@ -1,86 +1,130 @@
-# OpenLibraryProject — Categories module
+<!-- Integration maintainer: Bora Bayram (820220318) -->
+# OpenLibraryProject
 
-CEN317E Database Systems, Fall 2026. This module implements the team's
-**Categories / BookCategories** responsibility using the existing MySQL tables.
-The team's Books, Authors, Editions, Publishers and Reviews modules are separate.
+CEN317E Database Systems, Fall 2026. The repository currently combines the
+Categories JSON API with the Publishers and Editions browser-based CRUD screens.
+Other team modules (including Authors and Reviews) remain owned by their
+respective contributors.
 
 ## Technology
 
 - Python 3.10+, Flask
-- MySQL 8.x and mysql-connector-python (parameterized SQL, no ORM)
+- MySQL 8.x, mysql-connector-python (parameterized SQL; no ORM)
+- Open Library public API for importing Works and Editions
 
-## Setup
+## Fresh database setup
 
-1. Create a local database and initialize tables from the **existing** script:
+Run these scripts in this order on a **fresh** database. Back up any existing
+database before changing its schema.
+
+1. Create the database if it does not exist:
 
    ```sql
    CREATE DATABASE IF NOT EXISTS openlibrary_db;
    ```
 
+2. Create Categories and BookCategories:
+
    ```bash
-   mysql -u root -p < database/schema.sql
+   mysql -u root -p openlibrary_db < database/schema.sql
    ```
 
-   Run schema.sql **only on a fresh database**; it has CREATE TABLE statements
-   without IF NOT EXISTS. The existing categories_work.sql also creates tables
-   and inserts sample data, so do not run both scripts against the same tables.
+3. Create Books (it references Categories):
 
-2. Install dependencies: `python -m pip install -r requirements.txt`.
-3. Set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` in
-   the environment (see .env.example; do not commit secrets).
-4. Start the development server: `python app.py`.
-5. Try `http://127.0.0.1:5000/categories`.
+   ```bash
+   mysql -u root -p openlibrary_db < database/books_schema.sql
+   ```
 
-Example create:
-```bash
-curl -X POST http://127.0.0.1:5000/categories \
-  -H 'Content-Type: application/json' \
-  -d '{"category_name":"Physics","description":"Physics books"}'
-```
+4. Create Publishers and Editions (Editions references Books and Publishers):
 
-## Endpoints
+   ```bash
+   mysql -u root -p openlibrary_db < database/schema_bora.sql
+   ```
+
+5. Optional demo rows:
+
+   ```bash
+   mysql -u root -p openlibrary_db < database/books_sample.sql
+   mysql -u root -p openlibrary_db < database/publisher.sql
+   ```
+
+Do not run `database/categories_work.sql` in addition to `database/schema.sql`
+on the same fresh database; both create Categories. The advanced SQL objects in
+`database/categories_advanced.sql` are optional and should be installed after
+the related tables exist.
+
+### Existing database migration
+
+The new `database/schema_bora.sql` uses `CREATE TABLE IF NOT EXISTS`; it does
+not modify older tables that already exist. If your database has the earlier
+Publishers / Editions layout, back it up and review
+`database/migrate_publishers_editions.sql` before running it. That migration is
+for the legacy schema only. Do not run it after creating the new schema.
+
+## Environment and startup
+
+1. Copy `.env.example` to `.env`.
+2. Set your own `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`,
+   `DB_NAME` and a random `FLASK_SECRET_KEY`. Do not commit `.env`.
+3. Install dependencies:
+
+   ```bash
+   python -m pip install -r requirements-dev.txt
+   ```
+
+4. Import a starter set of Books from Open Library, then import their Editions
+   and Publisher names:
+
+   ```bash
+   python importbook.py
+   python import_data.py
+   ```
+
+5. Start the application:
+
+   ```bash
+   python app.py
+   ```
+
+Open `http://127.0.0.1:5000/`.
+
+## Browser pages
+
+| Page | URL | Features |
+|---|---|---|
+| Home | `/` | Navigation |
+| Publishers | `/publishers` | Search, create, list, edit and delete |
+| Editions | `/editions` | Search, create, list, edit and delete |
+
+The Editions list joins Books and Publishers to show their names. A Publisher
+may be left blank for an Edition. Deleting a Publisher sets the related
+`Editions.publisher_id` values to NULL. Deleting a Book referenced by Editions
+is restricted by the foreign key.
+
+## Categories JSON API
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | /categories | List all, optional `?q=Science` filter |
-| POST | /categories | Create (`category_name`, `description`) |
-| GET | /categories/1 | Get one |
-| PUT | /categories/1 | Edit one |
-| DELETE | /categories/1 | Delete one with no linked books |
-| GET | /categories/1/books | List linked book IDs |
-| POST | /categories/1/books | Link a book ID |
-| DELETE | /categories/1/books/OL123W | Remove a link |
-| GET | /categories/stats | Book counts by category |
-| GET | /categories/unused | Categories with no book links |
+| GET | `/categories?q=Science` | List and search |
+| POST | `/categories` | Create |
+| GET | `/categories/1` | Read one |
+| PUT | `/categories/1` | Update |
+| DELETE | `/categories/1` | Delete |
+| GET | `/categories/1/books` | List linked book IDs |
+| POST | `/categories/1/books` | Link a book |
+| DELETE | `/categories/1/books/OL123W` | Remove a link |
+| GET | `/categories/stats` | Book counts by category |
+| GET | `/categories/unused` | Categories with no book links |
 
-## Course topics demonstrated (weeks 1–7)
+## Tests
 
-| Week | Project feature / location |
-|---|---|
-| 1 | Database application architecture: Flask ↔ MySQL |
-| 2 | Relational model, PK/FK/composite key: database/schema.sql |
-| 3 | DDL, INSERT/UPDATE/DELETE, constraints: existing scripts and app.py |
-| 4 | SELECT, JOIN, subqueries, IN, EXISTS, CTE: database/categories_queries.sql |
-| 5 | COUNT, GROUP BY, HAVING, LEFT JOIN: database/categories_queries.sql |
-| 6 | VIEW and Python database access with execute/fetch/commit: app.py, database/categories_advanced.sql |
-| 7 | MySQL stored procedure and trigger: database/categories_advanced.sql |
-
-See `docs/category_design.md` for the relational design and current integration
-limitations. Advanced SQL objects are **optional**; to install them after
-creating the tables:
+The Python tests use mocked database functions, so they do not require a
+running MySQL server:
 
 ```bash
-mysql -u root -p < database/categories_advanced.sql
+python -m pytest tests -q
 ```
 
-## Notes
-
-- Existing `database/schema.sql` and `database/categories_work.sql` are
-  intentionally unchanged.
-- The team has not yet provided a Books table schema. Consequently
-  `BookCategories.book_id` is a VARCHAR(32) without a Books foreign key;
-  the API returns book IDs rather than full book records.
-- Linked books block category deletion under the existing FK; unlink first.
-- Python smoke tests use mocked DB calls: `pip install -r requirements-dev.txt`,
-  then `python -m pytest tests -q`.
-- Integration against a running local MySQL database is still required.
+A separate integration test against the group's actual MySQL database is still
+required before marking every CRUD and foreign-key item as Done in the
+project-evaluation form.
