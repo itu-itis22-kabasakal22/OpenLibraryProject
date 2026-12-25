@@ -1,6 +1,7 @@
-<p>Name: <input name="name" value="{{ publisher.name or '' }}" required></p>
-<p>Country: <input name="country" value="{{ publisher.country or '' }}"></p>
-<p>City: <input name="city" value="{{ publisher.city or '' }}"></p>
-<p>Website: <input type="url" name="website" value="{{ publisher.website or '' }}"></p>
+<!-- Owner: Bora Bayram (820220318) -->
+<p>Name: <input name="name" maxlength="255" value="{{ publisher.name or '' }}" required></p>
+<p>Country: <input name="country" maxlength="100" value="{{ publisher.country or '' }}"></p>
+<p>City: <input name="city" maxlength="100" value="{{ publisher.city or '' }}"></p>
+<p>Website: <input type="url" name="website" maxlength="500" value="{{ publisher.website or '' }}"></p>
 <p>Description: <textarea name="description">{{ publisher.description or '' }}</textarea></p>
-<p>Founded Year: <input type="number" name="founded_year" value="{{ publisher.founded_year or '' }}"></p>
+<p>Founded Year: <input type="number" name="founded_year" min="1000" max="9999" value="{{ publisher.founded_year or '' }}"></p>
