@@ -1,0 +1,52 @@
+{# Arda Uruş | 820230318 | Reviews #}
+{% extends 'reviews/base.html' %}
+{% block title %}{{ 'Edit review' if review else 'Write a review' }}{% endblock %}
+{% block body %}
+<section class="panel editor">
+  <h1>{{ self.title() }}</h1>
+  {% if error %}<p role="alert" class="notice warning">{{ error }}</p>{% endif %}
+  {% if not review and not books %}
+    <p>Add a book to the catalog before writing a review.</p>
+  {% else %}
+  <form method="post">
+    {{ security(review) }}
+    {% if review %}
+      <div class="chosen">{{ icon('book',23) }}<strong>{{ review.book_title }}</strong><small>{{ review.book_id }}</small></div>
+    {% else %}
+      <label>Book
+        <select name="book_id" required>
+          <option value="">Choose a book</option>
+          {% for b in books %}<option value="{{ b.book_id }}" {{ 'selected' if data.book_id == b.book_id }}>{{ b.title }} · {{ b.book_id }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    <div class="pair">
+      <label>Reviewer name<input name="reviewer_name" maxlength="100" required pattern=".*\S.*" value="{{ data.reviewer_name or '' }}"></label>
+      <label>Review date<input type="date" name="review_date" min="1000-01-01" max="{{ today }}" value="{{ data.review_date }}" required></label>
+    </div>
+    <fieldset>
+      <legend>Rating</legend>
+      <div class="choices">
+      {% for i in range(1, 6) %}
+        <label>
+          <input type="radio" required name="rating" value="{{ i }}" {{ 'checked' if data.rating|string == i|string }}>
+          <span>{{ icon('star',18) }} {{ i }}</span>
+        </label>
+      {% endfor %}
+      </div>
+    </fieldset>
+    <label>Review title <small>Optional</small>
+      <input name="review_title" maxlength="200" value="{{ data.review_title or '' }}">
+    </label>
+    <label>Comment <small>Optional</small>
+      <textarea name="comment" rows="4" placeholder="What stayed with you after reading?">{{ data.comment or '' }}</textarea>
+    </label>
+    <label class="check"><input type="checkbox" name="is_recommended" value="1" {{ 'checked' if data.is_recommended }}>I recommend this book</label>
+    <div class="buttons">
+      <a class="textlink" href="{{ back }}">Cancel</a>
+      <button class="button">{{ 'Save changes' if review else 'Publish review' }}</button>
+    </div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{# Arda Uruş | 820230318 | Reviews #}
+{% extends 'reviews/base.html' %}
+{% block body %}
+<section class="hero">
+  <h1>Reader reviews</h1>
+  <div class="facts">
+    <span><strong>{{ summary.total }}</strong> review{{ 's' if summary.total != 1 }}</span>
+    <span><strong>{{ summary.books }}</strong> book{{ 's' if summary.books != 1 }}</span>
+    {% if summary.total %}<span>{{ icon('star',17) }} <strong>{{ summary.average }}</strong> average</span>{% endif %}
+  </div>
+</section>
+<form class="toolbar" action="{{ url_for('reviews.index') }}" method="get" role="search">
+  <div class="searchbox">{{ icon('search',19) }}
+    <input aria-label="Search reviews" type="search" name="q" maxlength="120"
+           placeholder="Search titles, readers or comments" value="{{ q }}">
+  </div>
+  <select aria-label="Filter by book" name="book_id">
+    <option value="">All books</option>
+    {% for b in books %}<option value="{{ b.book_id }}" {{ 'selected' if b.book_id == book_id }}>{{ b.title }} · {{ b.book_id }}</option>{% endfor %}
+  </select>
+  <label class="check"><input type="checkbox" name="recommended" value="1" {{ 'checked' if recommended }}>Recommended only</label>
+  <button class="button outline">{{ icon('filter') }}Filter</button>
+  {% if book_id or q or recommended %}<a class="textlink" href="{{ url_for('reviews.index') }}">Clear</a>{% endif %}
+</form>
+<section class="feed" aria-label="Reviews, newest first">
+{% for row in rows %}
+  <article>
+    {{ cover(row) }}
+    <div class="review">
+      <div class="line">
+        <h2>{{ row.book_title }}</h2>
+        {{ stars(row.rating) }}
+        {% if row.is_recommended %}<span class="badge">{{ icon('check',14) }}Recommended</span>{% endif %}
+      </div>
+      <div class="byline">{{ row.reviewer_name }}<span>·</span><time datetime="{{ row.review_date }}">{{ row.review_date.strftime('%d %b %Y') }}</time></div>
+      {% if row.review_title %}<h3>{{ row.review_title }}</h3>{% endif %}
+      {% if row.review_text %}<p class="comment">{{ row.review_text }}</p>{% endif %}
+    </div>
+    <div class="actions">
+      <a href="{{ url_for('reviews.form', review_id=row.review_id, **filters) }}">{{ icon('edit',16) }}Edit</a>
+      <a class="remove" href="{{ url_for('reviews.delete', review_id=row.review_id, **filters) }}">{{ icon('trash',16) }}Delete</a>
+    </div>
+  </article>
+{% else %}
+  <div class="panel empty">
+    {{ icon('book',40) }}
+    {% if book_id or q or recommended %}
+      <h2>No matching reviews</h2><a class="textlink" href="{{ url_for('reviews.index') }}">Clear filters</a>
+    {% elif books %}
+      <h2>No reviews yet</h2><a class="textlink" href="{{ url_for('reviews.form') }}">Write the first review</a>
+    {% else %}
+      <h2>No books available</h2><p>Add a book to the catalog before writing a review.</p>
+    {% endif %}
+  </div>
+{% endfor %}
+</section>
+{% if pages > 1 %}
+<nav class="pager" aria-label="Page navigation">
+  {% if page > 1 %}<a href="{{ url_for('reviews.index', **dict(filters, page=page-1)) }}">Previous</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('reviews.index', **dict(filters, page=page+1)) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

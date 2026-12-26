@@ -4,9 +4,12 @@ Uses the team's existing Categories / BookCategories tables (MySQL 8).
 SQL parameters prevent injection; there is deliberately no ORM.
 """
 import os
+import secrets
 
 import mysql.connector
 from flask import Flask, jsonify, request
+
+from reviews_web import create_reviews_blueprint
 
 app = Flask(__name__)
 
@@ -210,6 +213,11 @@ def unlink_book(category_id, book_id):
     if affected == 0:
         return jsonify(error="Link not found."), 404
     return "", 204
+
+
+# Arda Uruş | 820230318 | Reviews registration and signed review forms
+app.secret_key = app.secret_key or os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
+app.register_blueprint(create_reviews_blueprint(connect))
 
 
 if __name__ == "__main__":
