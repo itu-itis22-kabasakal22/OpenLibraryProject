@@ -1,10 +1,8 @@
 <!-- Integration maintainer: Bora Bayram (820220318) -->
 # OpenLibraryProject
 
-CEN317E Database Systems, Fall 2026. The repository currently combines the
-Categories JSON API with the Publishers and Editions browser-based CRUD screens.
-Other team modules (including Authors and Reviews) remain owned by their
-respective contributors.
+CEN317E Database Systems, Fall 2026. This integration branch combines Books,
+Categories, Publishers, Editions and Reviews in one Flask application.
 
 ## Technology
 
@@ -35,10 +33,14 @@ database before changing its schema.
    mysql -u root -p openlibrary_db < database/books_schema.sql
    ```
 
-4. Create Publishers and Editions (Editions references Books and Publishers):
+4. Link books to categories, create the remaining tables and install category views.
 
    ```bash
+   mysql -u root -p openlibrary_db < database/bookcategories_books_fk.sql
    mysql -u root -p openlibrary_db < database/schema_bora.sql
+   mysql -u root -p openlibrary_db < database/reviews_schema.sql
+   mysql -u root -p openlibrary_db < database/reviews_book_fk.sql
+   mysql -u root -p openlibrary_db < database/categories_advanced.sql
    ```
 
 5. Optional demo rows:
@@ -49,9 +51,11 @@ database before changing its schema.
    ```
 
 Do not run `database/categories_work.sql` in addition to `database/schema.sql`
-on the same fresh database; both create Categories. The advanced SQL objects in
-`database/categories_advanced.sql` are optional and should be installed after
-the related tables exist.
+on the same fresh database; both create Categories. The category endpoints require the views in
+`database/categories_advanced.sql`. The `AllBookCategories` view combines primary
+and additional assignments using UNION, so each book counts once per category.
+Edit the primary category in Books. Removing an extra link in Categories leaves
+the primary assignment unchanged.
 
 ### Existing database migration
 
@@ -93,6 +97,9 @@ Open `http://127.0.0.1:5000/`.
 | Page | URL | Features |
 |---|---|---|
 | Home | `/` | Navigation |
+| Books | `/books` | Search, filter, view, create, edit and delete |
+| Categories | `/categories/ui` | Manage categories and book links |
+| Reviews | `/reviews` | Browse, add, edit and delete reviews |
 | Publishers | `/publishers` | Search, create, list, edit and delete |
 | Editions | `/editions` | Search, create, list, edit and delete |
 
@@ -118,8 +125,8 @@ is restricted by the foreign key.
 
 ## Tests
 
-The Python tests use mocked database functions, so they do not require a
-running MySQL server:
+Run the tests with the following command. MySQL review tests are skipped unless
+`REVIEWS_TEST_BOOK_ID` identifies an existing book in an isolated test database.
 
 ```bash
 python -m pytest tests -q

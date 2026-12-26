@@ -1,0 +1,18 @@
+<!-- Mehmet Zeytin - 820240722 -->
+{% extends "books/layout.html" %}
+{% block page %}
+<a href="{{ url_for('books.index') }}">← All books</a>
+<h1>{{ 'Edit book' if editing else 'Add book' }}</h1>
+<form class="panel fields" method="post" action="{{ url_for('books.save_book', book_id=book.book_id) if editing else url_for('books.save_book') }}">
+<label>Book ID *<input name="book_id" required maxlength="32" {{ 'readonly' if editing }} value="{{ book.book_id or '' }}"></label>
+<label>Primary category<select name="primary_category_id"><option value="">Uncategorized</option>
+{% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if c.category_id|string == book.primary_category_id|string }}>{{ c.category_name }}</option>{% endfor %}
+</select></label>
+<label class="wide">Title *<input name="title" required maxlength="500" value="{{ book.title or '' }}"></label>
+<label>Language<input name="language" maxlength="50" value="{{ book.language or '' }}"></label>
+<label>Publication year<input name="publish_year" type="number" min="1" max="9999" value="{{ book.publish_year or '' }}"></label>
+<label class="wide">Cover URL<input name="cover_url" type="url" maxlength="500" value="{{ book.cover_url or '' }}"></label>
+<label class="wide">Description<textarea name="description" rows="4" maxlength="2000">{{ book.description or '' }}</textarea></label>
+<div class="line wide"><a href="{{ url_for('books.index') }}">Cancel</a><button>Save book</button></div>
+</form>
+{% endblock %}

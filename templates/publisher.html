@@ -1,31 +1,13 @@
 <!-- Owner: Bora Bayram (820220318) -->
-{% extends "base.html" %}
-{% block content %}
-<h1>Publishers List</h1>
-<form action="{{ url_for('publishers_page') }}" method="GET">
-    <label>Search publishers:
-        <input name="q" value="{{ search_term or '' }}" placeholder="Name, country or city">
-    </label>
-    <button type="submit">Search</button>
-    <a href="{{ url_for('publishers_page') }}">Clear</a>
-</form>
-<h2>Add New Publisher</h2>
-<form action="{{ url_for('add_publisher_route') }}" method="POST">
-    {% set publisher = {} %}{% include "_publisher_fields.html" %}
-    <button type="submit">Add Publisher</button>
-</form>
-<table border="1">
-    <tr><th>ID</th><th>Name</th><th>Country</th><th>City</th><th>Website</th><th>Description</th><th>Founded</th><th>Actions</th></tr>
-    {% for p in publishers %}
-    <tr>
-        <td>{{ p.publisher_id }}</td><td>{{ p.name }}</td><td>{{ p.country or '' }}</td><td>{{ p.city or '' }}</td>
-        <td>{{ p.website or '' }}</td><td>{{ p.description or '' }}</td><td>{{ p.founded_year or '' }}</td>
-        <td><a href="{{ url_for('edit_publisher_route', publisher_id=p.publisher_id) }}">Update</a>
-            <form action="{{ url_for('delete_publisher_route', publisher_id=p.publisher_id) }}" method="POST"
-                  onsubmit="return confirm('Are you sure?');"><button type="submit">Delete</button></form></td>
-    </tr>
-    {% else %}
-    <tr><td colspan="8">No publishers found.</td></tr>
-    {% endfor %}
-</table>
+{% extends "catalog.html" %}
+{% set kind='Publisher' %}{% set items=publishers %}{% set hint='Name, country or city' %}
+{% block table %}
+<thead><tr><th>Publisher</th><th>Country</th><th>City</th><th>Founded</th><th>Actions</th></tr></thead>
+<tbody>{% for p in publishers %}
+<tr><td><div class="title"><span class="spine">{{p.name[:1]}}</span><span>{{p.name}}<small>ID {{p.publisher_id}}</small></span></div>
+{% if p.website or p.description %}<details><summary>Profile</summary>{{p.website or ''}}<p>{{p.description or ''}}</p></details>{% endif %}</td>
+<td data-label="Country">{{p.country or '—'}}</td><td data-label="City">{{p.city or '—'}}</td><td data-label="Founded">{{p.founded_year or '—'}}</td>
+<td><a href="{{url_for('edit_publisher_route',publisher_id=p.publisher_id)}}">Edit</a>
+<form class="inline" method="post" action="{{url_for('delete_publisher_route',publisher_id=p.publisher_id)}}" onsubmit="return confirm('Delete this publisher?')"><button class="danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="5">No publishers found.</td></tr>{% endfor %}</tbody>
 {% endblock %}

@@ -1,6 +1,13 @@
-<!-- Owner: Bora Bayram (820220318) -->
 {% extends "base.html" %}
+{% block title %}Open Library Management System{% endblock %}
 {% block content %}
-<h1>Open Library Management System</h1>
-<p>Welcome to our library system!</p>
+<h1>Library catalog</h1>
+<form method="get" action="/books" class="filters simple"><label>Book title<input name="q" placeholder="Search the catalog"></label><button>Search</button></form>
+<h2>Browse the library</h2>
+<section class="shelf directory">
+{% set descriptions=['Find books and manage their details','Organize books by category and shelf','Manage publisher profiles','Explore editions, formats and ISBNs','Rate books and manage reader reviews'] %}
+{% for label,path in modules %}
+<a href="{{path}}" class="title"><span class="spine">{{label[0]}}</span><span>{{label}}<small>{{descriptions[loop.index0]}}</small></span><span class="arrow">→</span></a>
+{% endfor %}
+</section>
 {% endblock %}

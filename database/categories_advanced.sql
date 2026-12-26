@@ -1,15 +1,22 @@
+-- File owner: Arda Kabasakal
 -- CEN317E Weeks 6–7: MySQL VIEW, stored procedure and trigger.
--- Apply only after creating the existing Categories / BookCategories tables.
+-- Apply only after creating the existing Categories / Books / BookCategories tables.
 -- This script does not drop or recreate user data tables.
 USE openlibrary_db;
 
+CREATE OR REPLACE VIEW AllBookCategories AS
+SELECT book_id, primary_category_id AS category_id
+FROM Books WHERE primary_category_id IS NOT NULL
+UNION
+SELECT book_id, category_id FROM BookCategories;
+
 -- Week 6: virtual table for reusable aggregate reports
 CREATE OR REPLACE VIEW CategoryBookCounts AS
-SELECT c.category_id, c.category_name,
+SELECT c.category_id, c.name,
        COUNT(bc.book_id) AS book_count
 FROM Categories AS c
-LEFT JOIN BookCategories AS bc ON bc.category_id = c.category_id
-GROUP BY c.category_id, c.category_name;
+LEFT JOIN AllBookCategories AS bc ON bc.category_id = c.category_id
+GROUP BY c.category_id, c.name;
 
 -- Usage: SELECT * FROM CategoryBookCounts;
 
@@ -18,14 +25,10 @@ DROP PROCEDURE IF EXISTS GetCategoryBookCounts;
 DELIMITER $$
 CREATE PROCEDURE GetCategoryBookCounts(IN requested_category_id INT)
 BEGIN
-    SELECT c.category_id, c.category_name,
-           COUNT(bc.book_id) AS book_count
-    FROM Categories AS c
-    LEFT JOIN BookCategories AS bc ON bc.category_id = c.category_id
-    WHERE requested_category_id IS NULL
-       OR c.category_id = requested_category_id
-    GROUP BY c.category_id, c.category_name
-    ORDER BY c.category_name;
+    SELECT category_id, name, book_count
+    FROM CategoryBookCounts
+    WHERE requested_category_id IS NULL OR category_id = requested_category_id
+    ORDER BY name;
 END $$
 DELIMITER ;
 

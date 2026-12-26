@@ -210,4 +210,4 @@ def test_shared_home_and_module_index_render():
     assert home.status_code == 200
     assert b"Open Library Management System" in home.data
     assert api.status_code == 200
-    assert api.json["modules"] == ["Categories", "Publishers", "Editions"]
+    assert api.json["modules"] == ["Categories", "Books", "Publishers", "Editions", "Reviews"]

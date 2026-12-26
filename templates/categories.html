@@ -1,0 +1,386 @@
+<!-- File owner: Arda Kabasakal -->
+{% extends "base.html" %}
+{% block title %}Category Management{% endblock %}
+{% block content %}
+<div class="line"><h1>Categories</h1><button onclick="editor.showModal()">+ Add category</button></div>
+<form class="filters categories" onsubmit="event.preventDefault();loadCategories()">
+<label>Category name<input id="search" placeholder="Search by category name"></label>
+<label>Type<select id="fiction-filter" onchange="loadCategories()">
+<option value="all">All categories</option><option value="fiction">Fiction</option><option value="nonfiction">Non-fiction</option>
+</select></label>
+<button>Search</button><a href="/categories/ui">Reset</a>
+</form>
+<p id="message" role="status"></p><p id="total"></p>
+<div class="shelf"><table>
+<thead><tr><th>Category</th><th>Age group</th><th>Fiction</th><th>Shelf</th><th>Actions</th></tr></thead>
+<tbody id="category-list"></tbody></table></div>
+<dialog id="editor" aria-labelledby="form-title"><p role="alert" id="form-error"></p><h2 id="form-title">Add Category</h2>
+    <form class="fields" id="category-form">
+      <input type="hidden" id="category-id">
+
+      <label>Category Name *
+        <input id="name" maxlength="100" required>
+      </label>
+
+      <label>Description
+        <input id="description" maxlength="255">
+      </label>
+
+      <label>Age Group
+        <input id="age-group" maxlength="50">
+      </label>
+
+      <label>Is Fiction?
+        <select id="is-fiction">
+          <option value="">Not specified</option>
+          <option value="true">Yes</option>
+          <option value="false">No</option>
+        </select>
+      </label>
+
+      <label>Shelf Code
+        <input id="shelf-code" maxlength="30">
+      </label>
+
+      <div class="line wide"><button id="save-button" type="submit">
+        Add Category
+      </button>
+      <button class="plain" type="button"
+              onclick="editor.close()">
+        Cancel
+      </button>
+    </div></form>
+    </dialog>
+<section class="panel links"><h2>Book links</h2>
+    <p>Change primary categories in Edit book. Add or remove additional categories here.</p>
+
+    <div class="fields"><label>Category ID
+      <input id="link-category-id"
+             type="number" min="1">
+    </label>
+
+    <label>Book ID
+      <input id="link-book-id"
+             maxlength="32"
+             placeholder="Example: OLTEST1W">
+    </label>
+
+    <button type="button" onclick="loadBookLinks()">
+      Show Linked Books
+    </button>
+
+    <button type="button" onclick="addBookLink()">
+      Add extra link
+    </button>
+
+    </div><h3>Linked Books</h3>
+    <ul id="book-links-list"></ul>
+    <p id="book-links-message" role="status"></p>
+  </section>
+<script>
+  const editor = document.getElementById("editor");
+  const form = document.getElementById("category-form");
+  const message = document.getElementById("message");
+
+  async function api(url, options = {}) {
+    const response = await fetch(url, options);
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || "Request failed");
+    }
+
+    return response.status === 204
+      ? null
+      : response.json();
+  }
+
+  function resetForm() {
+    form.reset();
+    document.getElementById("category-id").value = "";
+    document.getElementById("form-title").textContent =
+      "Add Category";
+    document.getElementById("save-button").textContent =
+      "Add Category";
+  }
+
+  function editCategory(category) {
+    document.getElementById("category-id").value =
+      category.category_id;
+    document.getElementById("name").value =
+      category.name;
+    document.getElementById("description").value =
+      category.description || "";
+    document.getElementById("age-group").value =
+      category.age_group || "";
+    document.getElementById("is-fiction").value =
+      category.is_fiction == null
+        ? ""
+        : String(Boolean(category.is_fiction));
+    document.getElementById("shelf-code").value =
+      category.shelf_code || "";
+
+    document.getElementById("form-title").textContent =
+      "Edit Category";
+    document.getElementById("save-button").textContent =
+      "Save Changes";
+
+    editor.showModal();
+  }
+
+  async function deleteCategory(id) {
+    if (!confirm("Delete this category? Books using it as their primary category will lose that assignment.")) return;
+
+    try {
+      await api("/categories/" + id, {
+        method: "DELETE"
+      });
+      if (categoryInput.value === String(id)) {
+        categoryInput.value = "";
+        categoryInput.dispatchEvent(new Event("input"));
+      }
+      message.textContent = "Category deleted.";
+      await loadCategories();
+    } catch (error) {
+      if (editor.open) document.getElementById("form-error").textContent = error.message;
+      else message.textContent = error.message;
+    }
+  }
+
+  async function loadCategories() {
+    const query = document.getElementById("search").value;
+    const tbody = document.getElementById("category-list");
+    const fictionFilter =
+  document.getElementById("fiction-filter").value;
+
+    try {
+      const categories = await api(
+        "/categories?q=" + encodeURIComponent(query)
+      );
+
+      tbody.replaceChildren();
+
+      for (const category of categories.filter(category => {
+  if (fictionFilter === "all") return true;
+  if (category.is_fiction == null) return false;
+
+  const isFiction = Boolean(category.is_fiction);
+  return fictionFilter === "fiction"
+    ? isFiction
+    : !isFiction;
+})) {
+        const row = document.createElement("tr");
+
+        const titleCell = row.insertCell();
+        const title = document.createElement("div");
+        title.className = "title";
+        const spine = document.createElement("span");
+        spine.className = "spine";
+        spine.textContent = category.name[0];
+        const label = document.createElement("span");
+        label.textContent = category.name;
+        const id = document.createElement("small");
+        id.textContent = "ID " + category.category_id;
+        label.append(id);
+        title.append(spine, label);
+        titleCell.append(title);
+        if (category.description) {
+          const desc = document.createElement("p");
+          desc.textContent = category.description;
+          titleCell.append(desc);
+        }
+        const values = [
+          category.age_group || "",
+          category.is_fiction == null
+            ? "-"
+            : (category.is_fiction ? "Yes" : "No"),
+          category.shelf_code || ""
+        ];
+
+        for (const [i,value] of values.entries()) {
+          const cell = document.createElement("td");
+          cell.dataset.label = ["Age group","Fiction","Shelf"][i];
+          cell.textContent = String(value || "—");
+          row.appendChild(cell);
+        }
+
+        const actions = document.createElement("td");
+
+        const edit = document.createElement("button");
+        edit.className = "plain"; edit.textContent = "Edit";
+        edit.onclick = () => editCategory(category);
+
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.className = "danger";
+        remove.onclick = () =>
+          deleteCategory(category.category_id);
+
+        const books = document.createElement("button");
+        books.className = "plain";
+        books.textContent = "Books";
+        books.onclick = () => {
+          categoryInput.value = category.category_id;
+          loadBookLinks();
+          categoryInput.scrollIntoView({block: "center"});
+        };
+        actions.append(books, " ", edit, " ", remove);
+        row.appendChild(actions);
+        tbody.appendChild(row);
+      }
+      const count = tbody.rows.length;
+      document.getElementById("total").textContent = count + (count === 1 ? " category" : " categories");
+      if (!count) {
+        const empty = tbody.insertRow().insertCell();
+        empty.colSpan = 5;
+        empty.textContent = "No categories found.";
+      }
+    } catch (error) {
+      if (editor.open) document.getElementById("form-error").textContent = error.message;
+      else message.textContent = error.message;
+    }
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const id = document.getElementById("category-id").value;
+    const fiction =
+      document.getElementById("is-fiction").value;
+
+    const data = {
+      name: document.getElementById("name").value,
+      description:
+        document.getElementById("description").value || null,
+      age_group:
+        document.getElementById("age-group").value || null,
+      is_fiction:
+        fiction === "" ? null : fiction === "true",
+      shelf_code:
+        document.getElementById("shelf-code").value || null
+    };
+
+    try {
+      await api(id ? "/categories/" + id : "/categories", {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      resetForm();
+      editor.close();
+      message.textContent = "Category saved successfully.";
+      await loadCategories();
+    } catch (error) {
+      if (editor.open) document.getElementById("form-error").textContent = error.message;
+      else message.textContent = error.message;
+    }
+  });
+
+  const bookMessage =
+    document.getElementById("book-links-message");
+
+  const categoryInput = document.getElementById("link-category-id");
+  categoryInput.oninput = () => {
+    document.getElementById("book-links-list").replaceChildren();
+    bookMessage.textContent = "";
+  };
+
+  async function loadBookLinks() {
+    const categoryId =
+      document.getElementById("link-category-id").value.trim();
+    const list = document.getElementById("book-links-list");
+
+    list.replaceChildren();
+
+    if (!/^[1-9]\d*$/.test(categoryId)) {
+      bookMessage.textContent = "Enter a valid Category ID.";
+      return;
+    }
+
+    try {
+      const data = await api(
+        `/categories/${categoryId}/books`
+      );
+
+      if (categoryInput.value !== categoryId) return;
+      list.replaceChildren();
+      bookMessage.textContent = data.books.length ? "" : "No linked books.";
+
+      for (const book of data.books) {
+        const item = document.createElement("li");
+        const title = document.createElement("a");
+        const id = encodeURIComponent(book.book_id);
+        title.href = "/books/" + id;
+        title.textContent = book.title + " (" + book.book_id + ")";
+        item.append(title, book.is_primary ? " · Primary " : " · Additional ");
+        if (book.is_primary) {
+          const edit = document.createElement("a");
+          edit.href = "/books/edit/" + id;
+          edit.textContent = "Edit book";
+          item.append(edit, " ");
+        }
+        if (book.has_link) {
+          const button = document.createElement("button");
+          button.textContent = "Remove extra link";
+          button.className = "danger";
+          button.onclick = () => removeBookLink(categoryId, book.book_id);
+          item.appendChild(button);
+        }
+        list.appendChild(item);
+      }
+    } catch (error) {
+      bookMessage.textContent = error.message;
+    }
+  }
+
+  async function addBookLink() {
+    const categoryId =
+      document.getElementById("link-category-id").value.trim();
+    const bookId =
+      document.getElementById("link-book-id").value.trim();
+
+    if (!/^[1-9]\d*$/.test(categoryId) ||
+        bookId.length < 1 || bookId.length > 32) {
+      bookMessage.textContent =
+        "Enter a valid Category ID and Book ID.";
+      return;
+    }
+
+    try {
+      await api(`/categories/${categoryId}/books`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ book_id: bookId })
+      });
+
+      bookMessage.textContent = "Book linked successfully.";
+      await loadBookLinks();
+    } catch (error) {
+      bookMessage.textContent = error.message;
+    }
+  }
+
+  async function removeBookLink(categoryId, bookId) {
+    if (!confirm("Remove the extra link? The primary category will stay unchanged.")) return;
+
+    try {
+      await api(
+        `/categories/${categoryId}/books/${encodeURIComponent(bookId)}`,
+        { method: "DELETE" }
+      );
+
+      await loadBookLinks();
+      bookMessage.textContent = "Book link removed.";
+    } catch (error) {
+      bookMessage.textContent = error.message;
+    }
+  }
+
+  editor.onclose = () => {
+    resetForm();
+    document.getElementById("form-error").textContent = "";
+  };
+  loadCategories();
+</script>
+{% endblock %}

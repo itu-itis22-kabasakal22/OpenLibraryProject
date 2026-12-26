@@ -1,31 +1,37 @@
-CREATE DATABASE openlibrary_db;
+-- File owner: Arda Kabasakal
+-- Run after creating the Categories table.
 USE openlibrary_db;
-
-CREATE TABLE Categories(
-
-    category_id INT AUTO_INCREMENT PRIMARY KEY,
-    category_name VARCHAR(100) NOT NULL UNIQUE,
-    description VARCHAR(255)
-
-);
 
 DESCRIBE Categories;
 
-INSERT INTO Categories(category_name, description)
-VALUES('Psychology','Books about human behaviour');
+-- INSERT
+INSERT INTO Categories
+(name, description, age_group, is_fiction, shelf_code)
+VALUES
+('Psychology', 'Books about human behaviour',
+ 'Adult', FALSE, 'PSY'),
 
-INSERT INTO Categories(category_name,description)
-VALUES('Neuroscience','Books about the brain'),
-('Computer Science','Books about computing'),
-('History','Books about historical events');
+('Neuroscience', 'Books about the brain',
+ 'Adult', FALSE, 'NEU'),
 
+('Computer Science', 'Books about computing',
+ 'Adult', FALSE, 'CS'),
+
+('History', 'Books about historical events',
+ 'All Ages', FALSE, 'HIS');
+
+-- UPDATE
 UPDATE Categories
 SET description = 'Psychology and human behaviour books'
-WHERE category_id=1;
+WHERE name = 'Psychology';
 
-INSERT INTO Categories(category_name)
-VALUE('test_category');
+-- DELETE example
+INSERT INTO Categories (name)
+VALUES ('test_category');
+
 DELETE FROM Categories
-WHERE category_name='test_category';
+WHERE name = 'test_category';
+
+-- SELECT
 SELECT * FROM Categories;
 
