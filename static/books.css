@@ -14,6 +14,10 @@ body:has(.library) { background:#f7f6f1; margin:0; }
 .library .panel,.library .shelf,.library .filters { background:white; border:1px solid #d9dfd8; border-radius:12px; padding:24px; }
 .library .filters,.library .fields { display:grid; grid-template-columns:2fr 1.15fr 1fr auto auto; gap:18px; align-items:end; }
 .library .filters a { line-height:44px; }
+@media(min-width:901px) {
+    .library .book-filters { grid-template-columns:1.6fr 1.25fr 1fr 1fr auto auto; }
+    .library .book-filters label { min-width:0; }
+}
 .library label { font-size:14px; font-weight:600; }
 .library input,.library select,.library textarea { display:block; font:16px "Segoe UI",sans-serif; width:100%; margin-top:7px; padding:10px; border-radius:6px; border:1px solid #bfcac5; background:white; min-height:44px; color:inherit; }
 .library .fields { grid-template-columns:1fr 1fr; }

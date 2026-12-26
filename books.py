@@ -65,7 +65,10 @@ def create_books_blueprint(select_all, execute_write):
                     FROM Books b LEFT JOIN Categories c
                     ON b.primary_category_id = c.category_id"""
 
-    def get_all_books(title, language, year):
+    def category_options():
+        return read_categories("SELECT c.category_id, c.name AS category_name FROM Categories c ORDER BY c.name")
+
+    def get_all_books(title, language, year, category):
         sql = book_query + " WHERE 1=1"
         params = []
         if title:
@@ -77,6 +80,13 @@ def create_books_blueprint(select_all, execute_write):
         if year:
             sql += " AND b.publish_year = %s"
             params.append(year)
+        if category:
+            if not category.isdecimal() or len(category) > 10 or not 1 <= int(category) <= 2147483647:
+                raise ValueError("Choose a valid category.")
+            sql += """ AND b.book_id IN (
+                           SELECT book_id FROM AllBookCategories WHERE category_id = %s
+                       )"""
+            params.append(int(category))
         return read_categories(sql + " ORDER BY b.title, b.book_id", tuple(params))
 
     def get_book_by_id(book_id):
@@ -92,12 +102,13 @@ def create_books_blueprint(select_all, execute_write):
         try:
             books = get_all_books(filters.get("q", "").strip(),
                                   filters.get("language", "").strip(),
-                                  parse_year(filters.get("year", "").strip()))
+                                  parse_year(filters.get("year", "").strip()),
+                                  filters.get("category_id", "").strip())
         except ValueError as exc:
             books, error = [], str(exc)
         languages = select_all("SELECT DISTINCT language FROM Books WHERE language IS NOT NULL ORDER BY language")
         return render_template("books/list.html", books=books, languages=languages,
-                               filters=filters, error=error), 400 if error else 200
+                               categories=category_options(), filters=filters, error=error), 400 if error else 200
 
     @bp.get("/<book_id>")
     def detail(book_id):
@@ -112,12 +123,23 @@ def create_books_blueprint(select_all, execute_write):
                ORDER BY c.name""",
             (book_id, book.get("primary_category_id")),
         )
-        return render_template("books/detail.html", book=book, extras=extras, error=error)
+        ratings = select_all(
+            """SELECT COUNT(*) AS review_count, ROUND(AVG(rating), 1) AS average_rating
+               FROM Reviews WHERE book_id = %s""", (book_id,)
+        )[0]
+        editions = select_all(
+            """SELECT e.edition_id, e.title, e.publish_year, e.language, e.format, e.isbn,
+                      p.name AS publisher_name
+               FROM editions e LEFT JOIN publishers p ON p.publisher_id = e.publisher_id
+               WHERE e.book_id = %s ORDER BY e.publish_year DESC, e.edition_id""",
+            (book_id,),
+        )
+        return render_template("books/detail.html", book=book, extras=extras,
+                               ratings=ratings, editions=editions, error=error)
 
     def form_page(book, editing, error=None, status=200):
-        categories = read_categories("SELECT c.category_id, c.name AS category_name FROM Categories c ORDER BY c.name")
         return render_template("books/form.html", book=book, editing=editing,
-                               categories=categories, error=error), status
+                               categories=category_options(), error=error), status
 
     @bp.get("/add")
     def new_book():

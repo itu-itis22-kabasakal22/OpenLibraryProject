@@ -11,10 +11,28 @@
 <dt>Additional categories</dt><dd>{{ extras | map(attribute='category_name') | join(', ') or '—' }}</dd>
 <dt>Publication year</dt><dd>{{ book.publish_year or '—' }}</dd>
 <dt>Language</dt><dd>{{ book.language or '—' }}</dd>
+<dt>Average rating</dt><dd>{% if ratings.review_count %}{{ '%.1f'|format(ratings.average_rating) }} / 5{% else %}Not rated yet{% endif %}</dd>
+<dt>Reviews</dt><dd>{{ ratings.review_count }}{% if reviews_enabled %} · <a href="{{ url_for('reviews.index', book_id=book.book_id) }}">{{ 'View reviews' if ratings.review_count else 'Write a review' }} →</a>{% endif %}</dd>
+<dt>Editions</dt><dd>{{ editions|length }}{% if editions %} · <a href="#book-editions">View editions ↓</a>{% endif %}</dd>
 <dt>Description</dt><dd>{{ book.description or '—' }}</dd>
 </dl>
-{% if reviews_enabled %}<p><a href="{{ url_for('reviews.index', book_id=book.book_id) }}">Reviews for this book →</a></p>{% endif %}
 <div class="line"><a class="button" href="{{ url_for('books.edit_book', book_id=book.book_id) }}">Edit book</a>
 <form method="post" action="{{ url_for('books.delete_book', book_id=book.book_id) }}" onsubmit="return confirm('Delete this book?')">
 <button class="danger">Delete book</button></form></div></section>
+{% if editions %}
+<h2 id="book-editions">Editions</h2>
+<div class="shelf"><table aria-labelledby="book-editions">
+<thead><tr><th>Edition</th><th>Publisher</th><th>Year</th><th>Language</th><th>Format</th></tr></thead>
+<tbody>
+{% for edition in editions %}
+<tr>
+<td><strong>{{ edition.title }}</strong><small>{{ edition.edition_id }}{% if edition.isbn %} · ISBN {{ edition.isbn }}{% endif %}</small></td>
+<td data-label="Publisher">{{ edition.publisher_name or '—' }}</td>
+<td data-label="Year">{{ edition.publish_year or '—' }}</td>
+<td data-label="Language">{{ edition.language or '—' }}</td>
+<td data-label="Format">{{ edition.format or '—' }}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
 {% endblock %}

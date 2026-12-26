@@ -55,6 +55,46 @@ def test_old_categories_schema(library):
     assert "c.category_name" in read.call_args.args[0]
 
 
+def test_category_with_other_filters(library):
+    client, read, _ = library
+    read.side_effect = [[], [], [{"category_id": 7, "category_name": "Adventure"}]]
+    response = client.get("/books?q=Island&language=English&year=2018&category_id=7")
+    sql, params = read.call_args_list[0].args
+    assert "AllBookCategories" in sql
+    assert params == ("%Island%", "English", 2018, 7)
+    assert 'value="7" selected>Adventure' in response.text
+
+
+@pytest.mark.parametrize("category", ["0", "-1", "2147483648", "abc"])
+def test_invalid_category_filter(library, category):
+    client, _, _ = library
+    assert client.get("/books", query_string={"category_id": category}).status_code == 400
+
+
+def test_book_details(library):
+    client, read, _ = library
+    book = {"book_id": "OL1W", "title": "Test"}
+    read.side_effect = [
+        [book], [], [{"review_count": 2, "average_rating": 4.5}],
+        [{"edition_id": "ED1", "title": "First edition", "publisher_name": "Island Press"}],
+    ]
+    page = client.get("/books/OL1W").text
+    assert "4.5 / 5" in page and "Reviews</dt><dd>2" in page
+    assert "Editions</dt><dd>1" in page and "Island Press" in page
+    assert all(call.args[1] == ("OL1W",) for call in read.call_args_list[-2:])
+
+
+def test_no_reviews_or_editions(library):
+    client, read, _ = library
+    read.side_effect = [
+        [{"book_id": "OL1W", "title": "Test"}], [],
+        [{"review_count": 0, "average_rating": None}], [],
+    ]
+    page = client.get("/books/OL1W").text
+    assert "Not rated yet" in page and "Reviews</dt><dd>0" in page
+    assert "Editions</dt><dd>0" in page and "View editions" not in page
+
+
 def test_invalid_year_filter(library):
     client, read, _ = library
     response = client.get("/books?year=abcd")
