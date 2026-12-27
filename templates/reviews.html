@@ -1,3 +1,4 @@
+{# Mehmet Zeytin – original forms. Arda Uruş (820230318) – Reviews compatibility. #}
 {% extends 'base.html' %}
 {% block content %}
 <div class="line"><h1>Reviews</h1>
@@ -20,6 +21,7 @@
 <div><div class="rating"><span aria-hidden="true">{{'★' * r.rating}}{{'☆' * (5-r.rating)}}</span> {{r.rating}}/5</div>
 <div class="review-actions"><a href="{{url_for('reviews.edit',review_id=r.review_id)}}">Edit</a>
 <form class="inline" method="post" action="{{url_for('reviews.remove',review_id=r.review_id)}}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 <button type="button" class="danger" onclick="this.nextElementSibling.showModal()">Delete</button>
 <dialog aria-label="Delete review"><h2>Delete review?</h2>
 <p>Remove the review by <strong>{{r.reviewer_name}}</strong> for <strong>{{titles.get(r.book_id,r.book_id)}}</strong>?</p>

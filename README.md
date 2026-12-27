@@ -34,6 +34,8 @@ database before changing its schema.
    ```
 
 4. Link books to categories, create the remaining tables and install category views.
+   Use the following scripts for a fresh installation only. For an existing Reviews
+   table, check the migration instructions below.
 
    ```bash
    mysql -u root -p openlibrary_db < database/bookcategories_books_fk.sql
@@ -58,6 +60,15 @@ Edit the primary category in Books. Removing an extra link in Categories leaves
 the primary assignment unchanged.
 
 ### Existing database migration
+
+**Reviews (Arda Uruş, 820230318).** The original `review_text` schema keeps
+its existing web forms. No database change runs when the app starts.
+To enable the new forms, filters and revision checks on that schema, back up
+MySQL, stop the app, select the target database in your SQL client and run
+[`database/reviews_migrate.sql`](database/reviews_migrate.sql) **once**.
+Skip this step on a fresh installation or on an already upgraded table.
+See the [Reviews setup and verification guide](docs/reviews.md) for checks,
+the optional rating procedure and an isolated local demo.
 
 The new `database/schema_bora.sql` uses `CREATE TABLE IF NOT EXISTS`; it does
 not modify older tables that already exist. If your database has the earlier

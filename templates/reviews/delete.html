@@ -1,0 +1,24 @@
+{# Arda Uruş | 820230318 | Reviews #}
+{% extends 'reviews/base.html' %}
+{% block title %}Delete review{% endblock %}
+{% block body %}
+<section class="panel editor confirm">
+  <h1>Delete review?</h1>
+  <p>This will permanently remove the review by <strong>{{ review.reviewer_name }}</strong>.</p>
+  <div class="preview">
+    {{ cover(review) }}
+    <div>
+      <h2>{{ review.book_title }}</h2>
+      {{ stars(review.rating) }}
+      {% if review.review_title %}<h3>{{ review.review_title }}</h3>{% endif %}
+      <p class="comment">{{ review.review_text or '' }}</p>
+    </div>
+  </div>
+  <form method="post">
+    {{ security(review) }}
+    <div class="buttons"><a href="{{ back }}" class="textlink">Cancel</a>
+      <button class="button danger">{{ icon('trash') }}Delete review</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

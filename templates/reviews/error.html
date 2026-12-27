@@ -1,0 +1,10 @@
+{# Arda Uruş | 820230318 | Reviews #}
+{% extends 'reviews/base.html' %}
+{% block title %}Review unavailable{% endblock %}
+{% block body %}
+<section class="panel editor confirm">
+  <h1>Review unavailable</h1>
+  <p role="alert">{{ message }}</p>
+  <a class="button" href="{{ url_for('reviews.index') }}">Return to reviews</a>
+</section>
+{% endblock %}

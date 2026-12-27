@@ -6,6 +6,7 @@ management screens. All database values are passed with parameterized SQL.
 """
 
 import os
+import secrets
 
 import mysql.connector
 from dotenv import load_dotenv
@@ -34,9 +35,8 @@ from publishers import (
 load_dotenv()
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.getenv(
-    "FLASK_SECRET_KEY", "local-development-key-change-before-sharing"
-)
+# Arda Uruş (820230318) — signed Reviews forms use the shared Flask session.
+app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
 
 # ---------------------------------------------------------------------------

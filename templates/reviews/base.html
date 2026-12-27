@@ -1,0 +1,56 @@
+{# Arda Uruş | 820230318 | Reviews #}
+{% macro icon(name, size=18) -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <use href="{{ url_for('static', filename='reviews/icons.svg') }}#{{ name }}"/>
+</svg>
+{%- endmacro %}
+{% macro stars(n) -%}
+<span class="stars" aria-label="{{ n }} out of 5 stars">
+  {% for i in range(1, 6) %}<span class="{{ 'lit' if i <= n }}">{{ icon('star',17) }}</span>{% endfor %}
+</span>
+{%- endmacro %}
+{% macro cover(row) -%}
+{% set theme = {'DEMO_BOOK_01': 'island', 'DEMO_BOOK_02': 'map', 'DEMO_BOOK_03': 'rail'}.get(row.book_id, ['map','island','rail'][row.book_id|length % 3]) %}
+<span class="cover {{ theme }}" aria-hidden="true"><span>{{ row.book_title|truncate(34, true) }}</span></span>
+{%- endmacro %}
+{% macro security(row) -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{% if row %}<input type="hidden" name="revision" value="{{ request.form.get('revision', row.revision) }}">{% endif %}
+{%- endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Reader reviews{% endblock %} · Open Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='reviews/style.css') }}">
+</head>
+<body>
+<header class="mast">
+  <nav class="wrap">
+    <a class="brand" href="{{ url_for('index') if books_available else url_for('reviews.index') }}">{{ icon('book',34) }}Open Library</a>
+    <div class="modules">
+      {% if books_available %}
+      <a class="navlink" href="{{ url_for('books.index') }}">Books</a>
+      <a class="navlink" href="{{ url_for('categories_ui') }}">Categories</a>
+      <a class="navlink" href="{{ url_for('publishers_page') }}">Publishers</a>
+      <a class="navlink" href="{{ url_for('editions_page') }}">Editions</a>
+      {% endif %}
+      <a class="navlink active" aria-current="page" href="{{ url_for('reviews.index') }}">Reviews</a>
+    </div>
+    {% if request.endpoint == 'reviews.index' %}
+    <a class="button right" href="{{ url_for('reviews.form', **filters) }}">{{ icon('plus') }}Write a review</a>
+    {% else %}
+    <a href="{{ back }}" class="textlink right">{{ icon('back') }}All reviews</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="wrap">
+{% for message in get_flashed_messages(category_filter=['reviews']) %}
+  <p class="notice" role="status">{{ icon('check') }}{{ message }}</p>
+{% endfor %}
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>
