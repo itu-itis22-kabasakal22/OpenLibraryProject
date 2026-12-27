@@ -40,6 +40,8 @@ app.config["SECRET_KEY"] = os.getenv(
 
 
 # ---------------------------------------------------------------------------
+# Categories / BookCategories module
+# Developed by: Arda Kabasakal (820220718)
 # Shared database helpers for the Categories JSON API
 # ---------------------------------------------------------------------------
 
