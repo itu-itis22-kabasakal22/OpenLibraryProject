@@ -1,2 +1,5 @@
+# Owner: Bora Bayram (820220318)
 Flask>=3.0,<4
 mysql-connector-python>=9.0,<10
+python-dotenv>=1.0,<2
+requests>=2.31,<3

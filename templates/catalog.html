@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{kind}}s List{% endblock %}
+{% block content %}
+<div class="line"><h1>{{kind}}s</h1><button onclick="document.getElementById('create').showModal()">+ Add {{kind|lower}}</button></div>
+<form class="filters simple" method="get">
+<label>Search {{kind|lower}}s<input name="q" placeholder="{{hint}}" value="{{search_term or ''}}"></label>
+<button>Search</button><a href="{{request.path}}">Reset</a></form>
+<p>{{items|length}} {{kind|lower}}{{'s' if items|length != 1}}</p>
+<div class="shelf"><table>
+{% block table %}{% endblock %}
+</table></div>
+<dialog id="create" aria-labelledby="create-heading">
+<h2 id="create-heading">Add {{kind|lower}}</h2>
+<form class="fields" method="post" action="{{url_for('add_'+kind|lower+'_route')}}">
+{% if kind=='Edition' %}<label class="wide">Edition ID *<input name="edition_id" maxlength="32" required></label>{% endif %}
+{% set edition={} %}{% set publisher={} %}
+{% include '_'+kind|lower+'_fields.html' %}
+<div class="wide line"><button type="button" class="plain" onclick="this.closest('dialog').close()">Cancel</button><button>Save {{kind|lower}}</button></div>
+</form></dialog>
+{% endblock %}

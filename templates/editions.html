@@ -1,0 +1,14 @@
+<!-- Owner: Bora Bayram (820220318) -->
+{% extends "catalog.html" %}
+{% set kind='Edition' %}{% set items=editions %}{% set hint='Edition, book, publisher or ISBN' %}
+{% block table %}
+<thead><tr><th>Edition</th><th>Publisher</th><th>Year</th><th>Language</th><th>Actions</th></tr></thead>
+<tbody>{% for e in editions %}
+<tr><td><div class="title"><span class="spine">{{e.title[:1]}}</span><span>{{e.title}}<small>{{e.edition_id}}</small></span></div>
+<details><summary>Details</summary>
+Book: <a href="/books/{{e.book_id}}">{{e.book_title}}</a><br>ISBN: {{e.isbn or '—'}}<br>Pages: {{e.page_count or '—'}}<br>Format: {{e.format or '—'}}</details></td>
+<td data-label="Publisher">{{e.publisher_name or '—'}}</td><td data-label="Year">{{e.publish_year or '—'}}</td><td data-label="Language">{{e.language or '—'}}</td>
+<td><a href="{{url_for('edit_edition_route',edition_id=e.edition_id)}}">Edit</a>
+<form class="inline" method="post" action="{{url_for('delete_edition_route',edition_id=e.edition_id)}}" onsubmit="return confirm('Delete this edition?')"><button class="danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="5">No editions found.</td></tr>{% endfor %}</tbody>
+{% endblock %}

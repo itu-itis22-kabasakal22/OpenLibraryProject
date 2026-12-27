@@ -1,0 +1,14 @@
+<!-- Owner: Bora Bayram (820220318) -->
+<label>Book * <select name="book_id" required>
+    {% for b in books %}<option value="{{ b.book_id }}" {% if b.book_id == edition.book_id %}selected{% endif %}>{{ b.title }}</option>{% endfor %}
+</select></label>
+<label>Publisher <select name="publisher_id">
+    <option value="">-</option>
+    {% for p in publishers %}<option value="{{ p.publisher_id }}" {% if p.publisher_id == edition.publisher_id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+</select></label>
+<label>Title * <input name="title" maxlength="500" value="{{ edition.title or '' }}" required></label>
+<label>Publish Year <input type="number" name="publish_year" min="1000" max="9999" value="{{ edition.publish_year or '' }}"></label>
+<label>ISBN <input name="isbn" maxlength="20" value="{{ edition.isbn or '' }}"></label>
+<label>Page Count <input type="number" name="page_count" min="1" value="{{ edition.page_count or '' }}"></label>
+<label>Language <input name="language" maxlength="50" value="{{ edition.language or '' }}"></label>
+<label>Format <input name="format" maxlength="100" value="{{ edition.format or '' }}"></label>

@@ -1,0 +1,46 @@
+/* Mehmet Zeytin - 820240722 */
+body:has(.library) { background:#f7f6f1; margin:0; }
+.library { max-width:1100px; margin:auto; padding:0 5% 60px; color:#183c36; font:16px/1.5 "Segoe UI",sans-serif; overflow-wrap:anywhere; }
+.library * { box-sizing:border-box; }
+.library header,.library .line,.library header a,.library .title { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.library header { padding:22px 0; border-bottom:1px solid #ced8d1; margin-bottom:32px; }
+.library header a { font:bold 24px Georgia,serif; }
+.library header span,.library th { font-size:12px; letter-spacing:1.4px; color:#516963; text-transform:uppercase; }
+.library h1 { font:normal clamp(34px,5vw,54px) Georgia,serif; margin:18px 0 26px; }
+.library a { color:#15594e; font-weight:600; text-decoration:none; }
+.library a:hover { text-decoration:underline; }
+.library button,.library .button { background:#145648; color:white; border:0; font:600 15px "Segoe UI",sans-serif; padding:0 22px; line-height:44px; border-radius:7px; cursor:pointer; }
+.library button:hover,.library .button:hover { background:#0b4238; text-decoration:none; }
+.library .panel,.library .shelf,.library .filters { background:white; border:1px solid #d9dfd8; border-radius:12px; padding:24px; }
+.library .filters,.library .fields { display:grid; grid-template-columns:2fr 1.15fr 1fr auto auto; gap:18px; align-items:end; }
+.library .filters a { line-height:44px; }
+@media(min-width:901px) {
+    .library .book-filters { grid-template-columns:1.6fr 1.25fr 1fr 1fr auto auto; }
+    .library .book-filters label { min-width:0; }
+}
+.library label { font-size:14px; font-weight:600; }
+.library input,.library select,.library textarea { display:block; font:16px "Segoe UI",sans-serif; width:100%; margin-top:7px; padding:10px; border-radius:6px; border:1px solid #bfcac5; background:white; min-height:44px; color:inherit; }
+.library .fields { grid-template-columns:1fr 1fr; }
+.library .wide { grid-column:1/-1; }
+.library .shelf { padding:0; overflow:auto; }
+.library table { border-collapse:collapse; width:100%; min-width:780px; }
+.library th,.library td { padding:16px 20px; text-align:left; }
+.library th { background:#e8eee8; }
+.library td { border-top:1px solid #e6eae4; }
+.library td:last-child { white-space:nowrap; }
+.library .title { justify-content:flex-start; font:bold 18px Georgia,serif; }
+.library small { display:block; color:#657973; font:12px monospace; margin-top:6px; }
+.library .spine { background:#28665d; border-left:4px double #ffffff80; border-radius:2px 5px 5px 2px; flex:0 0 38px; text-align:center; line-height:52px; color:#fff4cd; }
+.library tr:nth-child(3n+2) .spine { background:#974936; }
+.library tr:nth-child(3n) .spine { background:#385574; }
+.library img { float:right; max-width:30%; max-height:240px; }
+.library dl { display:grid; grid-template-columns: minmax(100px,25%) 1fr; gap:14px; }
+.library dt { font-weight:600; }
+.library dd { margin:0; white-space:pre-wrap; }
+.library .panel .line { clear:both; padding-top:20px; }
+.library .danger,.library [role=alert] { color:#982e21; background:#fae7e1; }
+.library [role=alert] { padding:14px; }
+@media(max-width:800px) {
+    .library .filters,.library .fields { grid-template-columns:1fr; }
+    .library header span { display:none; }
+}

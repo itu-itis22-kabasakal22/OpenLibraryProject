@@ -1,0 +1,26 @@
+<!-- Owner: Bora Bayram (820220318) -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ request.path.split('/')[1]|capitalize or 'Home' }}{% endblock %} · Open Library</title>
+<link rel="stylesheet" href="/static/books.css">
+<link rel="stylesheet" href="/static/library.css">
+</head>
+<body>
+{% set modules=[('Books','/books'),('Categories','/categories/ui'),('Publishers','/publishers'),('Editions','/editions'),('Reviews','/reviews')] %}
+<div class="library">
+<header>
+<a href="/" class="brand"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v22m5-22v22m5-22v22m4-21 7 20M2 7h7M2 21h7"/></svg>Open Library</a>
+<nav aria-label="Library modules">
+{% for label,path in modules %}
+<a href="{{path}}" {% if request.path == path or request.path.startswith(path+'/') %}aria-current="page"{% endif %}>{{label}}</a>
+{% endfor %}
+</nav></header>
+<main>
+{% for type,message in get_flashed_messages(with_categories=true) %}<p role="{{'alert' if type=='error' else 'status'}}">{{message}}</p>{% endfor %}
+{% if error %}<p role="alert">{{error}}</p>{% endif %}
+{% block content %}{% endblock %}
+</main></div>
+</body></html>

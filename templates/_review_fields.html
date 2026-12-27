@@ -1,0 +1,14 @@
+<label class="wide">Rating *
+<select name="rating" required>
+<option value="">Choose a rating</option>
+{% for n in range(5,0,-1) %}
+<option value="{{n}}" {{'selected' if review.rating|string == n|string}}>{{n}} / 5 · {{'★' * n}}</option>
+{% endfor %}
+</select></label>
+<label class="wide">Review title<input name="review_title" maxlength="200" value="{{ review.review_title or '' }}"></label>
+<label class="wide">Review text<textarea name="review_text" rows="4" maxlength="65535">{{ review.review_text or '' }}</textarea></label>
+<div class="line wide">
+{% if editing %}<a href="{{ url_for('reviews.index') }}">Cancel</a>
+{% else %}<button type="button" class="plain" onclick="this.closest('dialog').close()">Cancel</button>{% endif %}
+<button type="submit">{{ 'Save changes' if editing else 'Save review' }}</button>
+</div>

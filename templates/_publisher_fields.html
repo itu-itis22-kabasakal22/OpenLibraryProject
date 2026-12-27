@@ -1,0 +1,7 @@
+<!-- Owner: Bora Bayram (820220318) -->
+<label>Name * <input name="name" maxlength="255" value="{{ publisher.name or '' }}" required></label>
+<label>Country <input name="country" maxlength="100" value="{{ publisher.country or '' }}"></label>
+<label>City <input name="city" maxlength="100" value="{{ publisher.city or '' }}"></label>
+<label>Website <input type="url" name="website" maxlength="500" value="{{ publisher.website or '' }}"></label>
+<label class="wide">Description <textarea rows="3" name="description">{{ publisher.description or '' }}</textarea></label>
+<label>Founded Year <input type="number" name="founded_year" min="1000" max="9999" value="{{ publisher.founded_year or '' }}"></label>

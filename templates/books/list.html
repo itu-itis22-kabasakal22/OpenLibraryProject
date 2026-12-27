@@ -1,0 +1,31 @@
+<!-- Mehmet Zeytin - 820240722 -->
+{% extends "books/layout.html" %}
+{% block page %}
+<div class="line"><h1>Books</h1><a class="button" href="{{ url_for('books.new_book') }}">+ Add book</a></div>
+<form class="filters book-filters" method="get">
+<label>Title<input name="q" placeholder="Search by title" value="{{ filters.get('q','') }}"></label>
+<label>Category<select name="category_id"><option value="">All categories</option>
+{% for c in categories %}
+<option value="{{ c.category_id }}" {% if c.category_id|string == filters.get('category_id') %}selected{% endif %}>{{ c.category_name }}</option>
+{% endfor %}
+</select></label>
+<label>Language<select name="language"><option value="">All languages</option>
+{% for row in languages %}<option {{ 'selected' if row.language == filters.get('language') }}>{{ row.language }}</option>{% endfor %}
+</select></label>
+<label>Publication year<input name="year" placeholder="Any year" inputmode="numeric" value="{{ filters.get('year','') }}"></label>
+<button>Search</button><a href="{{ url_for('books.index') }}">Reset</a>
+</form>
+<p>{{ books|length }} book{{ 's' if books|length != 1 }}</p>
+{% if filters.get('category_id') and not error %}<p>Results include both primary and additional categories.</p>{% endif %}
+<div class="shelf"><table>
+<thead><tr><th>Book</th><th>Primary category</th><th>Year</th><th>Language</th><th>Actions</th></tr></thead>
+<tbody>
+{% for book in books %}
+<tr>
+<td><a class="title" href="{{ url_for('books.detail', book_id=book.book_id) }}"><span class="spine">{{ book.title[:1] }}</span><span>{{ book.title }}<small>{{ book.book_id }}</small></span></a></td>
+<td data-label="Category">{{ book.category_name or 'Uncategorized' }}</td><td data-label="Year">{{ book.publish_year or '—' }}</td><td data-label="Language">{{ book.language or '—' }}</td>
+<td><a href="{{ url_for('books.edit_book', book_id=book.book_id) }}">Edit</a> &nbsp; <a href="{{ url_for('books.detail', book_id=book.book_id) }}">Details →</a></td>
+</tr>
+{% else %}<tr><td colspan="5">No books found. Try a different title or reset the filters.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

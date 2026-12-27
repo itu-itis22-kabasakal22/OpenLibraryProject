@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<a href="{{url_for('reviews.index')}}">← All reviews</a>
+<h1>Edit review</h1>
+<form class="panel fields" method="post" action="{{url_for('reviews.save',review_id=review.review_id)}}">
+<label>Book<input readonly value="{{book.title or review.book_id}}"></label>
+<label>Reviewer<input readonly value="{{review.reviewer_name}}"></label>
+{% set editing=true %}{% include '_review_fields.html' %}
+</form>
+{% endblock %}
